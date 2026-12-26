@@ -76,6 +76,8 @@ main{width:100%;max-width:520px;margin:0 auto;flex:1;min-height:0;position:relat
 .pad button.hi{outline:4px solid #fff;outline-offset:3px;animation:hi 1s infinite alternate}@keyframes hi{to{outline-color:#0f5257}}
 .two{margin-top:16px}.new{display:block;width:100%;margin-top:14px;background:var(--gold)}.new[hidden],.link[hidden]{display:none}
 #pause.dot::after{content:"";position:absolute;top:6px;right:5px;width:13px;height:13px;border-radius:50%;background:var(--gold);border:2px solid #fff}
+#speeds{display:grid;grid-template-columns:1fr 1fr;border:2px solid #8f5f6b;border-radius:14px;overflow:hidden}#speeds button{min-height:46px;background:#fff8ea;color:#3a1020;font-weight:800}#speeds button[aria-pressed=true]{background:#3a1020;color:#fff8ea}#speeds button:focus-visible{outline:3px solid var(--gold);outline-offset:-5px}
+.card #spn{font-size:.92em;margin:6px 0 14px}
 #go{background:var(--red);color:#fff;font-weight:900;font-size:19px;border-radius:14px;padding:12px 30px;box-shadow:0 5px 0 #8c1226}
 </style>
 <main><canvas id="jar" role="img" aria-label="Glass jar filling with colored jelly drops"></canvas>
@@ -83,7 +85,7 @@ main{width:100%;max-width:520px;margin:0 auto;flex:1;min-height:0;position:relat
 <div class="tab" id="slow" hidden>Slow<b id="st"></b></div>
 <div class="tab" id="nx">Next<canvas id="next"></canvas></div>
 <div id="cheer" role="status"></div>
-<div id="over"><div class="card"><h2 id="ot">Fill the jar!</h2><p id="op">Touch 4 or more drops of one flavor and they melt away.</p><button id="go">Play</button><button class="nav new" id="newb" data-do="news" hidden>See what’s in the update</button><button class="nav new" id="brag" hidden>Share my score</button>
+<div id="over"><div class="card"><h2 id="ot">Fill the jar!</h2><p id="op">Touch 4 or more drops of one flavor and they melt away.</p><div id="speeds" role="group" aria-label="Falling speed"><button type="button" data-speed="relaxed">Relaxed</button><button type="button" data-speed="normal">Normal</button></div><p id="spn" role="status"></p><button id="go">Play</button><button class="nav new" id="newb" data-do="news" hidden>See what’s in the update</button><button class="nav new" id="brag" hidden>Share my score</button>
 <div class="row two"><button class="nav" id="help">How to play</button><button class="nav" data-do="more">More</button></div></div></div>
 <div id="how" hidden><div class="card" role="dialog" aria-labelledby="ht"><h2 id="ht"></h2><canvas id="pic" aria-hidden="true"></canvas><p id="hp"></p>
 <div class="dots" id="dots" aria-hidden="true"></div>
