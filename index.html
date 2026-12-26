@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Jam Jar Tumble</title>
+<meta name="description" content="A colorful falling-piece puzzle game. Match jelly drops to melt them, set off bombs, zigzags and paint, and keep the jar from filling up. Free, installable and works offline.">
+<meta property="og:title" content="Jam Jar Tumble"><meta property="og:description" content="Match jelly drops before the jar fills up. Free, with no ads and no sign-in.">
+<meta name="theme-color" content="#0f5257"><link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Jam Jar">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:Chango;src:url(font-chango.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Nunito;src:url(font-nunito.woff2) format("woff2");font-weight:200 1000;font-display:swap}
+:root{color-scheme:dark;--wall:#0f5257;--tile:#13626a;--ink:#fff8ea;--red:#d7263d;--gold:#ffc93c;--dark:#0a3438}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden}
+body{display:flex;flex-direction:column;color:var(--ink);font:700 16px/1.3 Nunito,system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;
+background:repeating-linear-gradient(90deg,transparent 0 61px,#0c454a 61px 64px),repeating-linear-gradient(var(--tile) 0 37px,#0c454a 37px 40px) var(--wall)}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:none}
+button:focus-visible{outline:4px solid #fff;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{width:100%;max-width:520px;margin:0 auto;padding:10px 16px 6px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
+h1{font:400 clamp(20px,6vw,28px)/1 Chango,Nunito,sans-serif;margin:0;text-shadow:0 3px 0 var(--dark)}
+#sound{position:relative;width:34px;height:34px;padding:6px;border-radius:50%;background:var(--dark)}
+#sound::after{content:"";position:absolute;inset:-5px}
+#sound svg{display:block;width:22px;height:22px;fill:currentColor;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#sound .x{display:none;stroke:#ff6b7d;stroke-width:3}#sound.off .x{display:block}#sound.off .n{opacity:.5}
+.stats{grid-column:1/-1;display:flex;gap:8px;align-items:stretch}
+.stats>div{flex:1;display:flex;align-items:center;gap:6px;background:var(--dark);border-radius:12px;padding:5px 10px;font-size:13px}
+.stats .lv{flex:none;width:80px}
+.stats b{flex:1;text-align:right;font-weight:900;font-size:20px;line-height:22px;white-space:nowrap;font-variant-numeric:tabular-nums}
+#next{width:44px;height:44px}
+</style>
+<header>
+<h1>Jam Jar Tumble</h1>
+<button id="sound" class="off" aria-label="Sound" aria-pressed="false"><svg viewBox="0 0 24 24"><g class="n"><path d="M9 18V6l11-2v12" fill="none"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></g><path class="x" d="M3 3l18 18"/></svg></button>
+<div class="stats"><div>Score<b id="score">0</b></div><div>Best<b id="best">0</b></div><div class="lv">Level<b id="level">1</b></div></div>
+</header>
+<style>
+.tab{position:absolute;bottom:12px;width:47px;height:74px;padding:0;background:var(--dark);font-size:13px;line-height:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+#pause{left:0;border-radius:0 14px 14px 0}#nx{right:0;border-radius:14px 0 0 14px}
+#slow{left:0;bottom:94px;height:52px;font-size:13px;border-radius:0 14px 14px 0;background:#3f6bff}#slow[hidden]{display:none}#slow b{font-size:16px;font-weight:900;font-variant-numeric:tabular-nums}
+#pause svg{width:30px;height:30px;stroke:currentColor;stroke-width:5;stroke-linecap:round}
+main{width:100%;max-width:520px;margin:0 auto;flex:1;min-height:0;position:relative;display:flex;align-items:flex-end;justify-content:center}
+#jar{display:block}
+#over,#how{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:16px}
+#cheer{position:absolute;top:34%;left:50%;transform:translate(-50%,-50%) scale(.8);opacity:0;transition:.2s;pointer-events:none;width:max-content;max-width:240px;padding:12px 18px;border-radius:16px;background:var(--gold);color:#4a2106;font:400 20px/1.15 Chango,Nunito,sans-serif;text-align:center}
+#cheer.on{opacity:1;transform:translate(-50%,-50%)}
+#how[hidden],#over[hidden]{display:none}
+.card{max-height:100%;overflow:auto;touch-action:pan-y;background:#fff8ea;color:#3a1020;border-radius:22px;padding:18px 20px;width:min(310px,100%);text-align:center;box-shadow:0 8px 0 #0a3438}
+.card h2{font:400 26px/1.05 Chango,Nunito,sans-serif;margin:0 0 8px;color:#a3142a}
+.card p{margin:0 0 14px;font-size:16px;white-space:pre-line}
+.link{display:block;margin:8px auto 0;min-height:44px;padding:0 14px;background:none;color:#a3142a;text-decoration:underline;font-size:16px}
+#how .link{margin-bottom:-10px}
+#pic{display:block;width:100%;height:112px;border-radius:14px;background:#082b2f;margin-bottom:10px}
+#how p{min-height:63px;margin-bottom:10px}
+.dots{display:flex;justify-content:center;gap:7px;margin-bottom:12px}.dots i{width:9px;height:9px;border-radius:50%;background:#dcc7b0}.dots i.on{background:var(--red)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.nav{min-height:46px;border-radius:14px;background:#ecdcc6;color:#3a1020;font-weight:900}.nav.main{background:var(--red);color:#fff}.nav:disabled{opacity:.4}
+.pad button.hi{outline:4px solid #fff;outline-offset:3px;animation:hi 1s infinite alternate}@keyframes hi{to{outline-color:#0f5257}}
+.two{margin-top:16px}.two+.link{margin-bottom:-10px}.new{display:block;width:100%;margin-top:14px;background:var(--gold)}.new[hidden],.link[hidden]{display:none}
+#pause.dot::after{content:"";position:absolute;top:6px;right:5px;width:13px;height:13px;border-radius:50%;background:var(--gold);border:2px solid #fff}
+#go{background:var(--red);color:#fff;font-weight:900;font-size:19px;border-radius:14px;padding:12px 30px;box-shadow:0 5px 0 #8c1226}
+</style>
+<main><canvas id="jar" role="img" aria-label="Glass jar filling with colored jelly drops"></canvas>
+<button class="tab" id="pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg>Pause</button>
+<div class="tab" id="slow" hidden>Slow<b id="st"></b></div>
+<div class="tab" id="nx">Next<canvas id="next"></canvas></div>
+<div id="cheer" role="status"></div>
+<div id="over"><div class="card"><h2 id="ot">Fill the jar!</h2><p id="op">Touch 4 or more drops of one flavor and they melt away.</p><button id="go">Play</button><button class="nav new" id="newb" hidden>See what’s in the update</button>
+<div class="row two"><button class="nav" id="help">How to play</button><button class="nav" id="helpb">Help</button></div>
+<button class="link" id="instb">Put it on my phone</button></div></div>
+<div id="how" hidden><div class="card" role="dialog" aria-labelledby="ht"><h2 id="ht"></h2><canvas id="pic" aria-hidden="true"></canvas><p id="hp"></p>
+<div class="dots" id="dots" aria-hidden="true"></div>
+<div class="row"><button class="nav" id="hb">Back</button><button class="nav main" id="hn">Next</button></div>
+<button class="link" id="hs">Skip walkthrough</button></div></div></main>
+<style>
+footer{flex:none;padding:10px 16px max(18px,env(safe-area-inset-bottom,0px));border-top:8px solid #7a4526;background:repeating-linear-gradient(90deg,#d7263d88 0 18px,transparent 18px 36px),repeating-linear-gradient(#d7263d88 0 18px,transparent 18px 36px),#fff8ea}
+.pad{max-width:488px;margin:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.pad button{height:clamp(72px,12.5vh,104px);padding:0;border-radius:22px;background:linear-gradient(#ffdc6b,#f7ae1e);color:#4a2106;font:400 17px/1 Chango,Nunito,sans-serif;box-shadow:0 8px 0 #a85f0b,0 12px 0 #3a102055;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+.pad button.dn{transform:translateY(6px);box-shadow:0 2px 0 #a85f0b,0 5px 0 #3a102055}
+.pad button.lit,.pad button.dn{background:linear-gradient(#fffbe6,#ffe27a);transform:translateY(6px);box-shadow:0 2px 0 #a85f0b,0 0 0 4px #fff,0 0 22px 8px #ffc93c}
+.pad #turn.dropping{background:linear-gradient(#ff7386,#d7263d);color:#fff;transform:translateY(6px);box-shadow:0 2px 0 #7d0f22,0 0 0 4px #fff,0 0 22px 8px #ff6b7d}
+.pad small{font:900 13px/1 Nunito,system-ui,sans-serif}
+.pad #turn{gap:5px}
+.pad svg{width:32px;height:32px;flex:none;fill:none;stroke:currentColor;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+</style>
+<footer><div class="pad">
+<button id="left"><svg viewBox="0 0 32 32"><path d="M28 16H5M14 7l-9 9 9 9"/></svg>Left</button>
+<button id="right"><svg viewBox="0 0 32 32"><path d="M4 16h23M18 7l9 9-9 9"/></svg>Right</button>
+<button id="turn"><svg viewBox="0 0 32 32"><path d="M26 17a10 10 0 1 1-3-8l3 3M26 4v8h-8"/></svg>Turn<small>Hold to drop</small></button>
+</div></footer>
+<style>
+.sheet{position:fixed;inset:0;z-index:10;overflow-y:auto;touch-action:pan-y;user-select:text;-webkit-user-select:text;background:#0f5257;padding:22px 16px 32px}
+.sheet[hidden],.sheet [hidden]{display:none}
+.sheet>*{max-width:480px;margin-inline:auto}
+.sheet h2{font:400 32px/1.05 Chango,Nunito,sans-serif;margin-block:0 14px;outline:none}
+.sheet h3{font-size:18px;margin:18px auto 6px}
+.sheet p{margin-block:0 14px}
+.sheet button{display:block;width:100%;min-height:50px;padding:8px 14px;border-radius:14px;margin-top:10px;background:var(--dark);font-weight:900;font-size:17px;touch-action:manipulation}
+.sheet button.main{background:#ffc93c;color:#3a1020}
+details,.sheet ul,.sheet ol{background:#fff8ea;color:#3a1020;border-radius:14px;margin-block:0 10px}
+summary{padding:13px 16px;font-size:17px;font-weight:900;cursor:pointer;border-radius:14px}summary:focus-visible{outline:4px solid #fff;outline-offset:2px}
+details p{padding:0 16px 14px;margin:0;font-weight:700;line-height:1.45}
+.sheet ul,.sheet ol{padding:14px 16px 14px 38px;line-height:1.45}.sheet li+li{margin-top:9px}
+.sheet .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-block:0 14px}.seg button{margin:0;padding:6px;font-size:16px}.seg button[aria-pressed=true]{background:#fff8ea;color:#3a1020}
+</style>
+<section class="sheet" id="helps" role="dialog" aria-modal="true" aria-labelledby="helph" hidden>
+<h2 id="helph" tabindex="-1">Help</h2>
+<button class="main" id="htour" style="margin-bottom:14px">Show me the walkthrough</button>
+<details name="h"><summary>The goal</summary><p>Pieces made of jelly drops fall into the jar. When 4 or more drops of one flavor touch, side by side or up and down, they melt away and everything above falls. The game ends when the jar fills to the top.</p></details>
+<details name="h"><summary>Moving, turning and dropping</summary><p>Swipe left or right on the jar, or use the Left and Right buttons. Tap the jar or the Turn button to spin the piece. Swipe down to drop it all the way, or hold Turn to drop it fast and let go to slow it down.</p></details>
+<details name="h"><summary>Planning your next move</summary><p>The outlines show where the piece will land. Next, at the right of the jar, shows what’s coming. Drops fall on their own after they land, so a piece can come apart to fill gaps.</p></details>
+<details name="h"><summary>Bombs, zigzags and paint</summary><p>These arrive now and then in place of a regular piece. Let one land, then tap it when you’re ready. A bomb clears what’s around it. A zigzag bounces through the jar and melts what it hits. Paint turns the 15 nearest drops into one flavor. You can save them for later.</p></details>
+<details name="h"><summary>Slow-mo and slowing down</summary><p>Melt 7 or more of one flavor in the same turn for 15 seconds of slow-mo. Get the jar down to 4 drops or fewer, after it has held at least 15, and the falling speed eases back by two levels.</p></details>
+<details name="h"><summary>Score and levels</summary><p>Each drop is worth 10 points times your level, and chain reactions multiply that. Every 30 drops you melt raises the level and the speed. A fifth flavor joins at level 4.</p></details>
+<details name="h"><summary>Sound</summary><p>Sound is off to start. Tap the music note at the top to turn it on or off. The game remembers your choice.</p></details>
+<details name="h"><summary>Pausing and saving</summary><p>Tap Pause beside the jar. The game also pauses by itself when you switch away. Your game, best score and settings are saved on this device only. Clearing your browser’s data erases them.</p></details>
+<details name="h"><summary>Playing with a keyboard</summary><p>Left and right arrows move, up turns, and down drops while you hold it. P pauses, and B sets off a landed special.</p></details>
+<details name="h"><summary>Updates</summary><p>When a new version is ready, a gold dot appears on Pause and the game tells you what changed. It never interrupts a game, and nothing changes until you tap Update now.</p></details>
+<button id="hinst">Put it on my phone</button>
+<button id="hnews">What’s new</button>
+<button id="hback">Back to the game</button>
+</section>
+<section class="sheet" id="news" role="dialog" aria-modal="true" aria-labelledby="newsh" hidden>
+<h2 id="newsh" tabindex="-1"></h2><p id="newsp"></p><div id="newslist"></div>
+<button class="main" id="newsgo"></button><button id="newslater"></button>
+</section>
+<section class="sheet" id="setup" role="dialog" aria-modal="true" aria-labelledby="setuph" hidden>
+<h2 id="setuph" tabindex="-1">Put it on your phone</h2>
+<p id="setupp">It takes about a minute. You’ll get a Jam Jar icon, a full-screen game, and play without a signal.</p>
+<div class="seg" role="group" aria-label="Which device?"><button data-p="android">Android</button><button data-p="iphone">iPhone</button><button data-p="computer">Computer</button></div>
+<button class="main" id="inst" style="margin-bottom:14px" hidden>Install now</button>
+<div data-s="android"><ol><li>Open this page in <b>Chrome</b>. If you came from a text or Facebook, it may have opened somewhere else.</li><li>Tap the <b>three dots</b> at the top right.</li><li>Tap <b>Add to Home screen</b> or <b>Install app</b>.</li><li>Tap <b>Install</b>.</li><li>Find the <b>Jam Jar</b> icon and open the game from there.</li></ol></div>
+<div data-s="iphone"><ol><li>Open this page in <b>Safari</b>.</li><li>Tap <b>Share</b>, the square with an arrow pointing up. If you don’t see it, tap the three dots first.</li><li>Scroll down and tap <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b>.</li><li>Find the <b>Jam Jar</b> icon and open the game from there.</li></ol><p>Best done before you play much: the game on your home screen keeps its own best score, separate from Safari.</p></div>
+<div data-s="computer"><ol><li>Open this page in <b>Chrome</b> or <b>Edge</b>.</li><li>Look for the <b>install icon</b> at the right end of the address bar, or open the browser’s menu and look for <b>Install</b>.</li><li>Choose <b>Install</b>.</li></ol></div>
+<h3>Not on that phone now?</h3><p>Copy the link and text it to the phone or to a friend.</p>
+<button id="copy">Copy the link</button>
+<button id="sback">Back to the game</button>
+</section>
+<script src="version.js"></script>
+<script>
+{
+const W=9,HID=3,H=17,ROWS=H-HID,$=i=>document.getElementById(i);
+// flavors: base, highlight, seed color
+const F=[['#e8274b','#ff8197','#ffd9a0'],['#ffc21a','#fff09a','#b86a00'],['#3f6bff','#a3bcff','#14248a'],['#4fc23c','#b9f29a','#14591a'],['#b04be0','#e6b0ff','#4d0f73'],['#2a1830','#ffc93c','#ffc93c'],['#0b3f66','#6ff3ff','#6ff3ff'],['#fff4dd','#ffffff','#e8274b']];
+// 5 and up are specials: bomb, zigzag, paint. SLOW is how long slow-mo lasts, in ms
+const BOMB=5,ZIG=6,PAINT=7,SLOW=15*1000,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const SH=[[[0,0],[1,0]],[[0,0],[-1,0],[1,0]],[[0,0],[1,0],[0,-1]],[[0,0],[1,0],[0,-1]]];
+const jar=$('jar'),g=jar.getContext('2d'),nx=$('next'),ng=nx.getContext('2d');
+let S,mode='ready',U=30,ox=0,oy=0,dpr=1,fast=false,last=0,fallT=0,wait=0,pops=[],bits=[],sound=false,busy=false,lit=null,ring=null,zig=null,shown='',best=0,ac;
+const load=k=>{try{return localStorage.getItem(k)}catch{return null}},save=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
+best=+load('jamjar-best')||0;sound=load('jamjar-sound')==='on';
+const R=n=>Math.floor(Math.random()*n),empty=()=>Array.from({length:H},()=>Array(W).fill(null));
+// pace is the falling speed, 1 to 11: up one with each level, down two when the jar is emptied
+const pace=()=>S.pace??=Math.min(11,S.level);
+const flavors=()=>S.level>=4?5:4;
+function make(){S.since=(S.since||0)+1;
+  // each special comes back after its own random number of pieces: bomb 20 to 40, zigzag and paint 30 to 60
+  S.gap??=20+R(21);S.zg??=30+R(31);S.pg??=30+R(31);S.zs=(S.zs||0)+1;S.ps=(S.ps||0)+1;
+  if(S.since>=S.gap){S.since=0;S.gap=20+R(21);return[{x:0,y:0,c:BOMB}]}
+  if(S.zs>=S.zg){S.zs=0;S.zg=30+R(31);return[{x:0,y:0,c:ZIG}]}
+  if(S.ps>=S.pg){S.ps=0;S.pg=30+R(31);return[{x:0,y:0,c:PAINT}]}
+  const s=SH[R(SH.length)],a=R(flavors()),b=R(flavors());return s.map((p,i)=>({x:p[0],y:p[1],c:i===0?a:i===1?b:(Math.random()<.5?a:b)}))}
+function fresh(){S={grid:empty(),score:0,level:1,melted:0,chain:0,piece:null,next:null};S.next=make();spawn()}
+function spawn(){S.piece={x:4,y:2,cells:S.next};S.next=make();S.chain=0;S.turn=[];fast=false;fallT=0}
+const ok=(cells,x,y)=>cells.every(c=>{const a=x+c.x,b=y+c.y;return a>=0&&a<W&&b>=0&&b<H&&!S.grid[b][a]});
+// light a button for a moment, however the action was made
+const glow={};function flash(id){const b=$(id);b.classList.add('lit');clearTimeout(glow[id]);glow[id]=setTimeout(()=>b.classList.remove('lit'),190)}
+function move(d){const p=S.piece;if(mode!=='play'||!p)return;flash(d<0?'left':'right');if(ok(p.cells,p.x+d,p.y)){p.x+=d;beep(330,.04)}}
+function plunge(){if(mode==='play'&&S.piece)fast=true}
+function turn(){const p=S.piece;if(mode!=='play'||!p)return;flash('turn');
+  const r=p.cells.map(c=>({x:-c.y,y:c.x,c:c.c}));
+  for(const [dx,dy] of [[0,0],[-1,0],[1,0],[0,-1],[-1,-1],[1,-1]])if(ok(r,p.x+dx,p.y+dy)){p.cells=r;p.x+=dx;p.y+=dy;beep(440,.05);return}}
+function lock(){const p=S.piece;const sp=p.cells[0].c;S.hints??={};if(sp>=BOMB&&!S.hints[sp]){S.hints[sp]=1;cheer(['Tap the bomb to set it off!','Tap the zigzag to let it loose!','Tap the paint to splash 15 drops!'][sp-BOMB])}p.cells.forEach(c=>S.grid[p.y+c.y][p.x+c.x]={c:c.c,o:0});S.piece=null;fast=false;beep(150,.07);settle()}
+function settle(){let moved=0;
+  for(let x=0;x<W;x++){let to=H-1;for(let y=H-1;y>=0;y--){const d=S.grid[y][x];if(!d)continue;if(to!==y){S.grid[to][x]=d;S.grid[y][x]=null;d.o=(d.o||0)-(to-y);moved=1}to--}}
+  wait=moved?230:90}
+function groups(){const seen=new Set(),out=[];
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const d=S.grid[y][x];if(!d||d.c>=BOMB||seen.has(y*W+x))continue;
+    const q=[[x,y]],a=[];seen.add(y*W+x);
+    while(q.length){const [i,j]=q.pop();a.push([i,j]);for(const [u,v] of [[i+1,j],[i-1,j],[i,j+1],[i,j-1]])if(S.grid[v]?.[u]?.c===d.c&&!seen.has(v*W+u)){seen.add(v*W+u);q.push([u,v])}}
+    if(a.length>=4)out.push(...a)}
+  return out}
+// score and start melting whatever is in pops
+function gain(n){S.score+=n*10*S.chain*S.level;S.melted+=n;const lv=1+Math.floor(S.melted/30);S.pace=Math.min(11,pace()+lv-S.level);S.level=lv}
+function burst(){S.chain++;gain(pops.length);
+  pops.forEach(([x,y])=>{const c=S.grid[y][x].c;for(let i=0;i<5;i++)bits.push({x:x+.5,y:y+.5,vx:(Math.random()-.5)*7,vy:-Math.random()*6,t:.6,c})});
+  if(bits.length>150)bits.splice(0,bits.length-150);
+  [0,4,7].forEach((n,i)=>beep(392*2**((n+S.chain*2)/12),.12,i*.06));
+  wait=280;stats()}
+// a tapped bomb takes out the 8 spots around it, and sets off any bomb it reaches
+function blast(d){let at;S.grid.forEach((r,y)=>r.forEach((c,x)=>{if(c===d)at=[x,y]}));if(!at)return;
+  const q=[at],hit=new Set([at[1]*W+at[0]]);
+  while(q.length){const [i,j]=q.pop();for(let y=j-1;y<=j+1;y++)for(let x=i-1;x<=i+1;x++){const c=S.grid[y]?.[x],k=y*W+x;if(!c||c.c>BOMB||hit.has(k))continue;hit.add(k);if(c.c===BOMB)q.push([x,y])}}
+  pops=[...hit].map(k=>[k%W,Math.floor(k/W)]);S.chain=0;S.turn=[];busy=true;ring={x:at[0]+.5,y:at[1]+.5,t:.35};burst();beep(90,.35);beep(60,.45,.05)}
+const find=d=>{for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(S.grid[y][x]===d)return[x,y]};
+// the zigzag flies diagonally for 46 steps, bouncing off all four sides and melting every drop it hits
+function loose(d){const at=find(d);if(!at)return;S.grid[at[1]][at[0]]=null;S.chain=1;S.turn=[];busy=true;
+  zig={x:at[0],y:at[1],dx:Math.random()<.5?1:-1,dy:-1,n:46,t:0,trail:[at]}}
+function zag(dt){zig.t+=dt;while(zig&&zig.t>=30){zig.t-=30;const z=zig;
+    if(z.x+z.dx<0||z.x+z.dx>=W){z.dx*=-1;beep(620,.05)}
+    if(z.y+z.dy<HID||z.y+z.dy>=H){z.dy*=-1;beep(520,.05)}
+    z.x+=z.dx;z.y+=z.dy;z.trail.push([z.x,z.y]);if(z.trail.length>16)z.trail.shift();
+    const c=S.grid[z.y][z.x];
+    if(c&&c.c<BOMB){S.grid[z.y][z.x]=null;gain(1);stats();beep(700+R(500),.05);for(let i=0;i<4;i++)bits.push({x:z.x+.5,y:z.y+.5,vx:(Math.random()-.5)*7,vy:-Math.random()*6,t:.6,c:c.c})}
+    if(--z.n<=0){zig=null;settle()}}}
+// paint turns the 15 nearest drops, and itself, into the flavor most of them already are
+function paint(d){const at=find(d);if(!at)return;const near=[];
+  S.grid.forEach((r,y)=>r.forEach((c,x)=>{if(c&&c.c<BOMB)near.push([Math.hypot(x-at[0],y-at[1]),c])}));
+  near.sort((a,b)=>a[0]-b[0]);near.length=Math.min(15,near.length);
+  const n=[0,0,0,0,0];near.forEach(q=>n[q[1].c]++);const f=near.length?n.indexOf(Math.max(...n)):R(flavors());
+  near.forEach(q=>q[1].c=f);d.c=f;S.chain=0;S.turn=[];busy=true;wait=420;ring={x:at[0]+.5,y:at[1]+.5,t:.35,c:F[f][1]};
+  [330,440,550,660].forEach((q,i)=>beep(q,.1,i*.05))}
+function tapBomb(x,y,near){if(mode!=='play')return false;let best=Math.min(1.2,near),hit=false;S.grid.forEach((r,j)=>r.forEach((d,i)=>{const m=Math.hypot(i+.5-x,j+.5-y);if(d?.c>=BOMB&&m<best){best=m;lit=d;hit=true}}));return hit}
+function resolve(){
+  if(pops.length){pops.forEach(([x,y])=>S.grid[y][x]=null);pops=[];settle();return}
+  pops=groups();
+  if(pops.length){burst();S.turn??=[];
+    pops.forEach(([x,y])=>{const c=S.grid[y][x].c;S.turn[c]=(S.turn[c]||0)+1});
+    if(S.turn.some(n=>n>=7)){S.slow=SLOW;S.turn=[];cheer('7 of a flavor! Slow-mo time');beep(700,.5,.2);beep(350,.7,.45)}
+    return}
+  if(S.grid.slice(0,HID).some(r=>r.some(Boolean)))return end();
+  // emptied: 4 or fewer drops left after a melt, once the jar has held 15 or more
+  const n=S.grid.flat().filter(Boolean).length;
+  if(n>=15)S.full=true;
+  else if(n<=4&&S.chain&&S.full){S.full=false;S.pace=Math.max(1,pace()-2);cheer('Jar cleared! Slowing down');[523,659,784,1047].forEach((f,i)=>beep(f,.2,.25+i*.09))}
+  if(S.piece){busy=false;S.chain=0;keep();return} // a bomb went off mid-fall
+  spawn();keep()}
+let cheerT;
+function cheer(m){const c=$('cheer');c.textContent=m;c.classList.add('on');clearTimeout(cheerT);cheerT=setTimeout(()=>{c.classList.remove('on');c.textContent=''},2200)}
+function end(){mode='over';const rec=S.score>best;if(rec){best=S.score;save('jamjar-best',best)}save('jamjar-game','');stats();
+  [330,262,196].forEach((f,i)=>beep(f,.18,i*.15));card(rec?'New best!':'Jar’s full!','You scored '+S.score.toLocaleString()+' on level '+S.level+'.','Play again')}
+function card(t,p,b){$('ot').textContent=t;$('op').textContent=p;$('go').textContent=b;$('over').hidden=false}
+function stats(){$('score').textContent=S.score;$('best').textContent=Math.max(best,S.score);$('level').textContent=S.level;$('pause').disabled=mode==='over';fit()}
+// shrink a number only when it would outgrow its box
+function fit(){for(const id of ['score','best','level']){const b=$(id);b.style.fontSize=Math.min(20,b.clientWidth/(b.textContent.length*.64))+'px'}}
+function beep(f,d,at=0){if(!sound||!ac)return;const o=ac.createOscillator(),v=ac.createGain(),t=ac.currentTime+at;o.type='triangle';o.frequency.value=f;v.gain.setValueAtTime(.12,t);v.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(v).connect(ac.destination);o.start(t);o.stop(t+d)}
+const state=()=>S&&S.piece&&(mode==='play'||mode==='pause')?JSON.parse(JSON.stringify(S)):null;
+function keep(){const s=state();if(s)save('jamjar-game',JSON.stringify(s))}
+function pause(){if(mode!=='play')return;mode='pause';fast=false;keep();card('Paused','Your jar is safe.','Keep playing')}
+
+// drawing
+function drop(c,x,y,u,k=1,s=g){const [b,h,sd]=F[c],r=u*.46*k,X=x+u/2,Y=y+u/2;
+  s.fillStyle=b;s.beginPath();s.arc(X,Y,r,0,7);s.fill();
+  if(c===BOMB){s.strokeStyle='#e9d3a8';s.lineWidth=r*.2;s.lineCap='round';s.beginPath();s.moveTo(X+r*.35,Y-r*.7);s.quadraticCurveTo(X+r*.55,Y-r*1.1,X+r*.85,Y-r*.85);s.stroke();
+    s.fillStyle='#ff7a2f';s.beginPath();s.arc(X+r*.85,Y-r*.85,r*.24,0,7);s.fill();
+    s.fillStyle=sd;s.beginPath();for(let i=0;i<16;i++){const a=i*Math.PI/8,q=r*(i%2?.26:.58);s.lineTo(X+Math.sin(a)*q,Y+r*.06-Math.cos(a)*q)}s.fill();return}
+  if(c===ZIG){s.strokeStyle=sd;s.lineWidth=r*.26;s.lineJoin=s.lineCap='round';s.beginPath();[[-.62,.3],[-.3,-.38],[.02,.34],[.32,-.38],[.62,.3]].forEach(([i,j])=>s.lineTo(X+i*r,Y+j*r));s.stroke();s.lineJoin='miter';s.lineCap='butt';return}
+  if(c===PAINT){[[-.38,-.3],[.36,-.36],[.42,.34],[-.3,.42]].forEach(([i,j],q)=>{s.fillStyle=F[q][0];s.beginPath();s.arc(X+i*r,Y+j*r,r*.31,0,7);s.fill()});return}
+  s.fillStyle=sd;s.beginPath(); // each flavor has its own mark
+  const m=r*.36;
+  if(c===0)for(const [i,j] of [[-1,0],[1,0],[0,1]]){s.moveTo(X+i*m+m*.4,Y+j*m);s.arc(X+i*m,Y+j*m,m*.4,0,7)}
+  else if(c===1)s.rect(X-m,Y-m*.3,m*2,m*.6);
+  else if(c===2)s.arc(X,Y,m*.85,0,7);
+  else if(c===3){s.moveTo(X,Y-m);s.lineTo(X+m,Y+m*.8);s.lineTo(X-m,Y+m*.8)}
+  else{s.rect(X-m*.3,Y-m,m*.6,m*2);s.rect(X-m,Y-m*.3,m*2,m*.6)}
+  s.fill();
+  s.fillStyle=h;s.beginPath();s.ellipse(X-r*.4,Y-r*.52,r*.3,r*.17,-.6,0,7);s.fill()}
+function draw(){
+  $('turn').classList.toggle('dropping',fast&&mode==='play'&&!!S.piece);
+  const sec=Math.ceil((S.slow||0)/1e3),lab=sec?Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0'):'';
+  if(lab!==shown){shown=lab;$('st').textContent=lab;$('slow').hidden=!lab}
+  g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,jar.width,jar.height);
+  const w=W*U,h=ROWS*U;
+  g.beginPath();g.roundRect(ox-7,oy-4,w+14,h+11,[6,6,26,26]);g.fillStyle=S.slow>0?'#17306be6':'#082b2fd9';g.fill();
+  g.save();g.beginPath();g.roundRect(ox-2,oy-U,w+4,h+U+2,[0,0,20,20]);g.clip();
+  g.fillStyle='#ffffff0b';for(let x=0;x<W;x+=2)g.fillRect(ox+x*U,oy,U,h);
+  const P=(x,y)=>[ox+x*U,oy+(y-HID)*U],popping=new Set(pops.map(([x,y])=>y*W+x)),k=pops.length?Math.max(0,wait/280):1;
+  // gooey bridges between resting neighbors of one flavor
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const d=S.grid[y][x];if(!d||d.c>=BOMB||d.o||popping.has(y*W+x))continue;const [X,Y]=P(x,y);g.fillStyle=F[d.c][0];
+    const r=S.grid[y][x+1],b=S.grid[y+1]?.[x];
+    if(r&&r.c===d.c&&!r.o)g.fillRect(X+U/2,Y+U*.2,U,U*.6);
+    if(b&&b.c===d.c&&!b.o)g.fillRect(X+U*.2,Y+U/2,U*.6,U)}
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const d=S.grid[y][x];if(d){const [X,Y]=P(x,y+(d.o||0));drop(d.c,X,Y,U,popping.has(y*W+x)?k:1);
+    if(d.c>=BOMB&&!d.o&&!popping.has(y*W+x)){g.strokeStyle='#ffc93c';g.lineWidth=2.5;g.beginPath();g.arc(X+U/2,Y+U/2,U*(calm?.52:.5+.07*Math.sin(performance.now()/160)),0,7);g.stroke()}}}
+  if(ring){g.strokeStyle=ring.c||'#fff3c4';g.lineWidth=ring.t*26;g.beginPath();g.arc(ox+ring.x*U,oy+(ring.y-HID)*U,U*(.4+(.35-ring.t)*4.6),0,7);g.stroke()}
+  const p=S.piece;
+  if(p&&mode!=='ready'){let y=p.y;while(ok(p.cells,p.x,y+1))y++;
+    g.lineWidth=2.5;for(const c of p.cells){const [X,Y]=P(p.x+c.x,y+c.y);g.strokeStyle=F[c.c][1];g.beginPath();g.arc(X+U/2,Y+U/2,U*.36,0,7);g.stroke()}
+    for(const c of p.cells){const [X,Y]=P(p.x+c.x,p.y+c.y);drop(c.c,X,Y,U)}}
+  if(zig){const q=zig.trail.map(([x,y])=>{const [X,Y]=P(x,y);return[X+U/2,Y+U/2]});g.lineJoin=g.lineCap='round';
+    for(const [c,w] of [['#1fb8e8',.34],['#e9fdff',.14]]){g.strokeStyle=c;g.lineWidth=U*w;g.beginPath();q.forEach(a=>g.lineTo(...a));g.stroke()}
+    drop(ZIG,...P(zig.x,zig.y),U);g.lineJoin='miter';g.lineCap='butt'}
+  for(const b of bits){g.fillStyle=F[b.c][1];g.beginPath();g.arc(ox+b.x*U,oy+(b.y-HID)*U,U*.12*b.t/.6,0,7);g.fill()}
+  g.restore();
+  // glass
+  g.lineWidth=5;g.strokeStyle='#cdf3ee';g.beginPath();g.moveTo(ox-7,oy);g.lineTo(ox-7,oy+h-18);g.quadraticCurveTo(ox-7,oy+h+6,ox+18,oy+h+6);g.lineTo(ox+w-18,oy+h+6);g.quadraticCurveTo(ox+w+7,oy+h+6,ox+w+7,oy+h-18);g.lineTo(ox+w+7,oy);g.stroke();
+  g.lineCap='round';g.lineWidth=9;g.beginPath();g.moveTo(ox-8,oy);g.lineTo(ox-8,oy+9);g.moveTo(ox+w+8,oy);g.lineTo(ox+w+8,oy+9);g.stroke();
+  g.strokeStyle='#ffffff40';g.lineWidth=6;g.beginPath();g.moveTo(ox+7,oy+h*.12);g.lineTo(ox+7,oy+h*.5);g.moveTo(ox+7,oy+h*.56);g.lineTo(ox+7,oy+h*.6);g.stroke();
+  // next
+  ng.setTransform(dpr,0,0,dpr,0,0);ng.clearRect(0,0,44,44);const c=S.next,u=14.5,xs=c.map(q=>q.x),ys=c.map(q=>q.y),mx=(Math.min(...xs)+Math.max(...xs)+1)/2,my=(Math.min(...ys)+Math.max(...ys)+1)/2;
+  c.forEach(q=>drop(q.c,22+(q.x-mx)*u,22+(q.y-my)*u,u,1,ng))}
+function size(){const m=document.querySelector('main'),mw=m.clientWidth,mh=m.clientHeight;dpr=Math.min(3,devicePixelRatio||1);
+  U=Math.max(8,Math.floor(Math.min((mw-116)/W,(mh-26)/(ROWS+.9),56)));ox=15;const cw=W*U+30,ch=Math.ceil((ROWS+.9)*U+20);oy=Math.round(U*.9)+4;
+  jar.style.width=cw+'px';jar.style.height=ch+'px';jar.width=cw*dpr;jar.height=ch*dpr;nx.width=nx.height=44*dpr;fit()}
+function step(dt){
+  if(mode==='play'){
+    if(S.slow>0)S.slow=Math.max(0,Math.min(SLOW,S.slow)-dt);
+    if(lit&&S.piece&&!busy){const d=lit;lit=null;d.c===BOMB?blast(d):d.c===ZIG?loose(d):paint(d)}
+    if(ring&&(ring.t-=dt/1e3)<=0)ring=null;
+    if(zig)zag(dt);
+    else if(S.piece&&!busy){fallT+=dt;const t=fast?40:(780-(pace()-1)*65)*(S.slow>0?2:1),p=S.piece;
+      if(ok(p.cells,p.x,p.y+1)){if(fallT>=t){p.y++;fallT=0}}
+      else if(fallT>=(fast?120:480))lock()}
+    else{wait-=dt;if(wait<=0)resolve()}
+    for(const r of S.grid)for(const d of r)if(d&&d.o)d.o=Math.min(0,d.o+dt*.022);
+    for(const b of bits){b.x+=b.vx*dt/1e3;b.y+=b.vy*dt/1e3;b.vy+=dt*.02;b.t-=dt/1e3}bits=bits.filter(b=>b.t>0)}}
+// walkthrough: title, words, buttons to point at, and a small looping picture (t in seconds, D draws a drop by cell)
+const TOUR=[
+['Match 4 to melt','Pieces fall into the jar. Get 4 or more drops of one flavor touching and they melt away.',[],(D,t)=>{t%=3;
+  const k=t<1.5?1:Math.max(0,1-(t-1.5)/.35);D(1,2,3);D(2,7,3);if(k)for(const x of [3,4,5])D(0,x,3,k);if(k)D(0,6,Math.min(3,t*2.6),k)}],
+['Steer the piece','Swipe left or right on the jar, or use the Left and Right buttons. Hold a button to keep going.',['left','right'],(D,t)=>{const x=[4,5,6,7,6,5,4,3,2,3][Math.floor(t*2.2)%10];D(3,x,1);D(1,x+1,1);O(3,x,3);O(1,x+1,3)}],
+['Turn and drop','Tap the jar or the Turn button to spin the piece. Swipe down or hold Turn to drop it fast.',['turn'],(D,t)=>{t%=3.6;
+  const n=Math.min(4,Math.floor(t/.55)),[a,b]=[[1,0],[0,1],[-1,0],[0,-1],[1,0]][n],y=t<2.6?1:Math.min(3,1+(t-2.6)*6);D(2,4,y);D(0,4+a,y+b)}],
+['Plan ahead','The outlines show where your piece will land. Next, beside the jar, shows what’s coming.',[],(D,t)=>{const y=(t*.8)%3;D(4,3,y);D(1,4,y);O(4,3,3);O(1,4,3);D(3,7,2);D(3,8,2)}],
+['Slow things down','Melt 7 of one flavor in a turn for 15 seconds of slow-mo. Nearly empty the jar and the speed eases off too.',[],(D,t,c)=>{t%=3.4;
+  const k=t<1?1:Math.max(0,1-(t-1)/.35);if(k)for(let x=1;x<8;x++)D(3,x,2,k);else{c.fillStyle='#17306b';c.fillRect(0,0,999,999);c.fillStyle='#fff';c.font='900 34px Nunito,system-ui,sans-serif';c.textAlign='center';c.fillText('0:'+(15-Math.floor((t-1.35)*1.5)),pw/2,68)}}],
+['Tap the specials','Let them land, then tap. A bomb blasts what’s around it, a zigzag bounces through the jar, and paint turns 15 drops one color.',[],(D,t,c)=>{
+  c.font='900 14px Nunito,system-ui,sans-serif';c.textAlign='center';[[BOMB,'Bomb'],[ZIG,'Zigzag'],[PAINT,'Paint']].forEach(([f,n],i)=>{const x=pw*(i+.5)/3;drop(f,x-24,20,48,1,c);c.strokeStyle='#ffc93c';c.lineWidth=3;c.beginPath();c.arc(x,44,27+(calm?0:2*Math.sin(t*6)),0,7);c.stroke();c.fillStyle='#fff8ea';c.fillText(n,x,98)})}]];
+let at=-1,t0=0,pw=270;const pic=$('pic'),pg=pic.getContext('2d'),PU=26,PX=x=>pw/2+(x-5)*PU+PU/2-3;
+const O=(c,x,y)=>{pg.strokeStyle=F[c][1];pg.lineWidth=2.5;pg.beginPath();pg.arc(PX(x)+PU/2,4+y*PU+PU/2,PU*.36,0,7);pg.stroke()};
+function tour(n){for(const e of document.querySelectorAll('.hi'))e.classList.remove('hi');
+  if(n<0||n>=TOUR.length){at=-1;$('how').hidden=true;$('over').hidden=false;save('jamjar-tour','seen');return}
+  at=n;t0=performance.now();$('over').hidden=true;$('how').hidden=false;const [t,p,hi]=TOUR[n];$('ht').textContent=t;$('hp').textContent=p;hi.forEach(i=>$(i).classList.add('hi'));
+  $('dots').innerHTML=TOUR.map((_,i)=>'<i'+(i===n?' class="on"':'')+'></i>').join('');$('hb').disabled=!n;$('hs').hidden=n===TOUR.length-1;$('hn').textContent=n===TOUR.length-1?$('go').textContent:'Next';
+  pw=pic.clientWidth;pic.width=pw*dpr;pic.height=112*dpr}
+function scene(){if(at<0)return;pg.setTransform(dpr,0,0,dpr,0,0);pg.clearRect(0,0,pw,112);const t=calm?.9:(performance.now()-t0)/1e3;
+  TOUR[at][3]((c,x,y,k=1)=>drop(c,PX(x),4+y*PU,PU,k,pg),t,pg)}
+$('help').addEventListener('click',()=>tour(0));$('hs').addEventListener('click',()=>tour(-1));$('hb').addEventListener('click',()=>tour(Math.max(0,at-1)));
+$('hn').addEventListener('click',()=>{const end=at===TOUR.length-1;tour(at+1);if(end)$('go').click()});
+function loop(t){step(Math.min(50,t-last));last=t;draw();scene();requestAnimationFrame(loop)}
+
+// controls
+const press=(id,dn,up)=>{const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch{}b.classList.add('dn');dn()});
+  const u=e=>{if(b.classList.contains('dn')){b.classList.remove('dn');up(e.type==='pointercancel')}};
+  for(const n of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(n,u);b.addEventListener('contextmenu',e=>e.preventDefault())};
+let rep;
+const go=d=>()=>{move(d);clearTimeout(rep);const again=()=>{move(d);rep=setTimeout(again,90)};rep=setTimeout(again,240)},stop=()=>clearTimeout(rep),no=()=>{},ease=()=>{fast=false};
+press('left',go(-1),stop);press('right',go(1),stop);
+// Turn: a quick tap spins on release, a hold drops fast until let go
+let holdT,held=false;
+press('turn',()=>{held=false;clearTimeout(holdT);holdT=setTimeout(()=>{held=true;plunge()},200)},c=>{clearTimeout(holdT);if(!held&&!c)turn();ease()});
+
+const keys={ArrowLeft:[go(-1),stop],ArrowRight:[go(1),stop],ArrowUp:[turn,no],ArrowDown:[plunge,ease]};
+addEventListener('keydown',e=>{if(keys[e.key]){e.preventDefault();if(!e.repeat)keys[e.key][0]()}if(e.key==='p')pause()});
+addEventListener('keyup',e=>keys[e.key]?.[1]());
+for(const [id,f] of [['left',()=>move(-1)],['right',()=>move(1)],['turn',turn]])$(id).addEventListener('click',e=>{if(e.detail===0)f()});
+// touch on the jar: a sideways swipe carries the piece along, a swipe down drops it, a tap sets off a special or turns the piece
+const area=document.querySelector('main');let sw=null;
+area.addEventListener('pointerdown',e=>{if(sw||mode!=='play'||e.target.closest('button'))return;sw={id:e.pointerId,x:e.clientX,y:e.clientY,ax:e.clientX,moved:false};try{area.setPointerCapture(e.pointerId)}catch{}});
+area.addEventListener('pointermove',e=>{if(!sw||e.pointerId!==sw.id)return;
+  const X=e.clientX-sw.x,Y=e.clientY-sw.y;
+  if(!sw.moved&&Math.hypot(X,Y)>U*.5){sw.moved=true;sw.down=Y>Math.abs(X)} // the first bit of travel decides sideways or down
+  if(sw.down){if(!sw.done&&Y>U*1.1){sw.done=true;plunge()}return}
+  for(let k=0;k<W;k++){const d=e.clientX-sw.ax;if(Math.abs(d)<U*.8)break;move(Math.sign(d));sw.ax+=Math.sign(d)*U*.8}});
+area.addEventListener('pointerup',e=>{if(!sw||e.pointerId!==sw.id)return;const m=sw.moved;sw=null;if(!m)tapJar(e)});
+area.addEventListener('pointercancel',e=>{if(sw?.id===e.pointerId)sw=null});
+function tapJar(e){const b=jar.getBoundingClientRect(),x=(e.clientX-b.left-ox)/U,y=(e.clientY-b.top-oy)/U+HID,p=S.piece;
+  const near=p?Math.min(...p.cells.map(c=>Math.hypot(p.x+c.x+.5-x,p.y+c.y+.5-y))):99;if(!tapBomb(x,y,near))turn()}
+addEventListener('keydown',e=>{if(e.key==='b'&&mode==='play')lit=S.grid.flat().find(d=>d?.c>=BOMB)||null});
+$('go').addEventListener('click',()=>{try{ac??=new (window.AudioContext||webkitAudioContext)();ac.resume()}catch{}
+  if(mode!=='pause'){fresh();pops=[];bits=[];wait=0;busy=false;lit=ring=zig=null}mode='play';$('over').hidden=true;stats()});
+$('pause').addEventListener('click',()=>mode==='pause'?$('go').click():pause());
+const sl=()=>{$('sound').classList.toggle('off',!sound);$('sound').setAttribute('aria-pressed',sound)};
+$('sound').addEventListener('click',()=>{sound=!sound;save('jamjar-sound',sound?'on':'off');sl()});sl();
+document.addEventListener('visibilitychange',()=>document.hidden&&pause());
+
+function start(d){
+  let s=d&&d.grid?d:null;if(!s)try{s=JSON.parse(load('jamjar-game')||'null')}catch{}
+  // jars saved when the game had 7 columns get an empty one on each side
+  if(s?.grid?.[0]?.length===7&&s.piece){s.grid=s.grid.map(r=>[null,...r,null]);s.piece.x++}
+  // and jars from when it had 12 rows get two empty rows on top
+  if(s?.grid?.length===15&&s.piece){s.grid=[...Array.from({length:2},()=>Array(W).fill(null)),...s.grid];s.piece.y+=2}
+  if(s&&s.grid?.length===H&&s.grid[0].length===W&&s.piece&&s.next){S=s;mode='pause';card('Welcome back','Your last jar is waiting.','Keep playing')}
+  else{fresh();[[0,1,1,3,2,0,0,3,1],[0,0,1,3,3,2,0,1,1],[2,2,3,1,1,2,2,3,3]].forEach((r,i)=>r.forEach((c,x)=>S.grid[H-3+i][x]={c,o:0}))}
+  stats();size();const was=load('jamjar-ver');if(!load('jamjar-tour'))tour(0);else if(was&&was!==APP.version)news('done',was);save('jamjar-ver',APP.version);const ro=new ResizeObserver(size);ro.observe(document.querySelector('main'));requestAnimationFrame(t=>{last=t;loop(t)})}
+// ---- help, install and update screens. show('') goes back to the card
+let shown2='';
+function show(id){for(const x of ['helps','news','setup'])$(x).hidden=x!==id;shown2=id;
+  for(const x of document.querySelectorAll('header,main,footer'))x.inert=!!id;
+  if(id){$(id).scrollTop=0;$(id).querySelector('h2').focus()}else if(at<0&&!$('over').hidden)$('go').focus({focusVisible:false})}
+$('helpb').onclick=()=>show('helps');$('hback').onclick=$('sback').onclick=()=>show('');
+$('htour').onclick=()=>{show('');tour(0)};$('instb').onclick=$('hinst').onclick=()=>setup();$('hnews').onclick=()=>news(ready?'ready':'all');
+addEventListener('keydown',e=>{if(e.key==='Escape'&&shown2)show('')});
+
+// install help: opens on the steps for this device, with a one-tap button where the browser offers one
+let offer=null;const ua=navigator.userAgent,home=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const kind=/android/i.test(ua)?'android':/iphone|ipad|ipod/i.test(ua)||/Macintosh/.test(ua)&&navigator.maxTouchPoints>1?'iphone':'computer';
+function setup(p=kind){for(const b of document.querySelectorAll('[data-p]'))b.setAttribute('aria-pressed',b.dataset.p===p);
+  for(const d of document.querySelectorAll('[data-s]'))d.hidden=d.dataset.s!==p;$('inst').hidden=!offer||p!==kind;if(shown2!=='setup')show('setup')}
+for(const b of document.querySelectorAll('[data-p]'))b.onclick=()=>setup(b.dataset.p);
+if(home)$('instb').hidden=$('hinst').hidden=true;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();offer=e;if(shown2==='setup')$('inst').hidden=false});
+$('inst').onclick=async()=>{if(!offer)return;offer.prompt();await offer.userChoice;offer=null;$('inst').hidden=true};
+addEventListener('appinstalled',()=>{$('inst').hidden=$('instb').hidden=$('hinst').hidden=true;$('setupp').textContent='Installed! Look for the Jam Jar icon on your home screen or in your app list.'});
+$('copy').onclick=async()=>{const u=location.origin+location.pathname;try{await navigator.clipboard.writeText(u);$('copy').textContent='Copied'}catch{$('copy').textContent=u}setTimeout(()=>$('copy').textContent='Copy the link',6000)};
+
+// updates: a new version downloads quietly, then waits here until the player says yes
+let ready=null,reg=null,wanted=false;
+function news(k,from){ // 'ready': an update is waiting. 'done': just updated. 'all': opened from Help
+  const app=k==='ready'?ready.app:APP,seen=k==='ready'?APP.version:from,i=app.notes.findIndex(n=>n.version===seen);
+  const list=k==='all'?app.notes:app.notes.slice(0,i<0?1:Math.max(1,i));
+  $('newsh').textContent=k==='ready'?'An update is ready':'What’s new';
+  $('newsp').textContent=k==='ready'?'Your game, best score and settings stay just as they are.':k==='done'?`You now have version ${APP.version}.`:`You have version ${APP.version}.`;
+  $('newslist').replaceChildren(...list.flatMap(n=>{const h=document.createElement('h3'),u=document.createElement('ul');h.textContent=`Version ${n.version}, ${n.date}`;u.append(...n.items.map(t=>{const l=document.createElement('li');l.textContent=t;return l}));return[h,u]}));
+  $('newsgo').textContent=k==='ready'?'Update now':'Back to the game';$('newslater').textContent=k==='ready'?'Later':'Check for updates';
+  $('newslater').hidden=k==='done'||k==='all'&&!reg;$('news').dataset.k=k;show('news')}
+async function found(w){
+  const app=await new Promise(ok=>{const c=new MessageChannel();c.port1.onmessage=e=>ok(e.data);w.postMessage('about',[c.port2])});
+  if(app.version===APP.version&&!wanted){w.postMessage('update');return} // same version, repaired files
+  ready={w,app};$('newb').hidden=false;$('pause').classList.add('dot');$('pause').setAttribute('aria-label','Pause. An update is ready');
+  if(shown2==='news'||!shown2&&mode!=='play'&&at<0)news('ready')} // never interrupts a game: the dot on Pause waits
+$('newb').onclick=()=>news('ready');
+$('newsgo').onclick=()=>{if($('news').dataset.k!=='ready')return show('');keep();wanted=true;$('newsgo').textContent='Updating…';ready.w.postMessage('update')};
+$('newslater').onclick=async()=>{if($('news').dataset.k==='ready')return show('');
+  if(ready)return news('ready');$('newslater').textContent='Checking…';
+  try{await reg.update();if(!reg.installing&&!reg.waiting)$('newslater').textContent='You’re up to date'}catch{$('newslater').textContent='Couldn’t check. Are you online?'}};
+if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(wanted){wanted=false;location.reload()}});
+  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{reg=r;
+    if(r.waiting&&navigator.serviceWorker.controller)found(r.waiting);
+    r.addEventListener('updatefound',()=>{const w=r.installing;w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller)found(w)})});
+    let last=Date.now();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-last>36e5){last=Date.now();r.update().catch(()=>{})}});
+  }).catch(()=>{})}
+navigator.storage?.persist?.().catch(()=>{});
+document.fonts?.ready.then(()=>fit());
+start();
+}
+</script>
+</body>
+</html>

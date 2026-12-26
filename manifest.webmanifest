@@ -1,0 +1,18 @@
+{
+  "id": "./",
+  "name": "Jam Jar Tumble",
+  "short_name": "Jam Jar",
+  "description": "A colorful falling-piece puzzle game. Match jelly drops before the jar fills up.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f5257",
+  "theme_color": "#0f5257",
+  "categories": ["games", "puzzle"],
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
