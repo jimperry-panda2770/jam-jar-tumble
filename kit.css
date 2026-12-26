@@ -1,5 +1,5 @@
 /* Looks for the shared parts in kit.js. The game's own colors are passed in here. */
-#sheet, #update, #ktoast { --p: #fff8ea; --i: #3a1020; --s: #6d3f4c; --r: #dcc7b0; --e: #8f5f6b; --go: #a3142a; --on: #fff; --k: #a3142a; --onk: #fff; font: 600 1rem/1.4 Nunito, system-ui, sans-serif; text-align: left; }
+#sheet, #update, #ktoast, dialog.working { --p: #fff8ea; --i: #3a1020; --s: #6d3f4c; --r: #dcc7b0; --e: #8f5f6b; --go: #a3142a; --on: #fff; --k: #a3142a; --onk: #fff; font: 600 1rem/1.4 Nunito, system-ui, sans-serif; text-align: left; }
 /* Resets and pieces for games that bring no styles of their own for these */
 #sheet button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; padding: 0; min-height: 0; touch-action: manipulation; }
 #sheet { touch-action: pan-y; -webkit-user-select: text; } #sheet .body { touch-action: pan-y; } #sheet * { box-sizing: border-box; min-width: 0; }

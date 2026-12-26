@@ -3,13 +3,17 @@
 self.APP = {
   id: 'jam-jar-tumble',
   name: 'Jam Jar Tumble',
-  version: '1.3.0',
+  version: '1.3.1',
   url: 'https://jimperry-panda2770.github.io/jam-jar-tumble/',
   // The address of the App Feedback script. It can only add feedback, never show it.
   inbox: 'https://script.google.com/macros/s/AKfycbxWFeZYZ_jLXmRfDBljal0DpfrA0Yle0DkfC4VlBH9cVe7kCep90bylw1IdiAhgvQhCvg/exec',
   // The page that lists all the apps. The menu and About this app link to it.
   more: 'https://jimperry-panda2770.github.io/app-list/',
   notes: [
+    { version: '1.3.1', date: 'December 26, 2026', main: 'A clear message shows while the app is working.', items: [
+      'Sending feedback and checking for updates show a message until they’re finished.',
+      'A message covers the screen until it’s finished, so an extra tap can’t do anything by mistake. Then it tells you what happened.'
+    ] },
     { version: '1.3.0', date: 'December 26, 2026', main: 'A Relaxed speed for a calmer game.', items: [
       'Choose Relaxed or Normal on the start screen, when you pause, or in Settings. Relaxed drops pieces more slowly and never gets very fast.',
       'Relaxed also gives you longer to slide a piece after it lands.',
