@@ -1,7 +1,7 @@
 // Keeps the game working without a signal, and holds an update back until the player says yes.
 importScripts('version.js');
 const PREFIX = APP.id + '-', CACHE = PREFIX + APP.version;
-const FILES = ['./', 'index.html', 'version.js', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png',
+const FILES = ['./', 'index.html', 'kit.css', 'version.js', 'kit.js', 'game.js', 'qr.svg', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png',
   'icon-maskable-512.png', 'font-chango.woff2', 'font-nunito.woff2'];
 
 self.addEventListener('install', e => e.waitUntil(

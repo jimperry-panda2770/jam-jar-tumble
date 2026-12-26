@@ -24,10 +24,15 @@ If `version.js` is not changed, players do not see an update message.
 
 | File | What it is |
 | --- | --- |
-| `index.html` | The game, walkthrough, Help and install steps |
-| `version.js` | Version number and what's-new notes |
+| `index.html` | The screens and their looks |
+| `game.js` | Playing, saving, themes and backups |
+| `kit.js`, `kit.css` | Parts shared with the other apps: help, feedback, updates, sharing, read aloud |
+| `version.js` | Version number, what's-new notes and web addresses |
 | `sw.js` | Offline play and updates |
 | `manifest.webmanifest`, `icon-*.png` | Home screen name and icon |
-| `font-*.woff2` | Fonts |
+| `qr.svg` | The code people scan to open the game |
+| `font-*.woff2`, `fonts-license.txt` | Fonts and their license |
 
-Fonts: Chango and Nunito, used under the SIL Open Font License.
+## Credits
+
+Made by Jim Perry and Claude, an AI made by Anthropic. With thanks to the makers of the Chango and Nunito fonts (SIL Open Font License).
