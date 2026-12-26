@@ -429,7 +429,23 @@ if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
   }).catch(()=>{})}
 navigator.storage?.persist?.().catch(()=>{});
 document.fonts?.ready.then(()=>fit());
-start();
+// people coming from the old Claude page bring their best score, sound choice and unfinished game in the link, after the #
+function arrive(){const m=location.hash.match(/^#from=([\w-]+)$/);if(!m)return null;history.replaceState(null,'',location.pathname+location.search);
+  try{const o=JSON.parse(atob(m[1].replace(/-/g,'+').replace(/_/g,'/'))),n=(v,a,b,z)=>Number.isInteger(v)&&v>=a&&v<=b?v:z,got=[];
+    const b=n(o.best,1,1e9,0);if(b>best){best=b;save('jamjar-best',b);got.push('best score of '+b.toLocaleString())}
+    if(!load('jamjar-sound')&&o.sound==='on'){sound=true;save('jamjar-sound','on');sl()}
+    if(o.tour)save('jamjar-tour','seen');
+    const q=o.game,cells=a=>Array.isArray(a)&&a.length>0&&a.length<4&&a.every(c=>n(c?.x,-2,2,9)<9&&n(c?.y,-2,2,9)<9&&n(c?.c,0,7,9)<9)?a.map(c=>({x:c.x,y:c.y,c:c.c})):null;
+    if(q&&!load('jamjar-game')&&typeof q.grid==='string'&&q.grid.length===H*W&&/^[.0-7]+$/.test(q.grid)){
+      const a=cells(q.piece?.cells),c=cells(q.next);
+      if(a&&c){const G={grid:Array.from({length:H},(_,y)=>Array.from({length:W},(_,x)=>{const v=q.grid[y*W+x];return v==='.'?null:{c:+v,o:0}})),
+          score:n(q.score,0,1e9,0),level:n(q.level,1,1e6,1),melted:n(q.melted,0,1e8,0),pace:n(q.pace,1,11,1),chain:0,full:q.full===true,slow:0,piece:{x:n(q.piece.x,0,W-1,4),y:n(q.piece.y,0,H-1,2),cells:a},next:c};
+        const fits=a.every(d=>G.grid[G.piece.y+d.y]?.[G.piece.x+d.x]===null);
+        if(fits){for(const k of ['since','zs','ps'])G[k]=n(q[k],0,60,0);G.hints={5:1,6:1,7:1};save('jamjar-game',JSON.stringify(G));got.push('unfinished game')}}}
+    return got}catch{return null}}
+addEventListener('hashchange',()=>{if(location.hash.startsWith('#from='))location.reload()});
+const came=arrive();start();
+if(came?.length)card('Welcome!','Your '+came.join(' and ')+' came with you.',$('go').textContent);
 }
 </script>
 </body>
