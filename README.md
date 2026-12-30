@@ -28,6 +28,7 @@ If `version.js` is not changed, players do not see an update message.
 | `game.js` | Playing, saving, themes and backups |
 | `kit.js`, `kit.css` | Parts shared with the other apps: help, feedback, updates, sharing, read aloud |
 | `version.js` | Version number, what's-new notes and web addresses |
+| `saves.js` | Warns when saving fails, and keeps a copy of a damaged save. The same in every app that has it |
 | `sw.js` | Offline play and updates |
 | `manifest.webmanifest`, `icon-*.png` | Home screen name and icon |
 | `qr.svg` | The code people scan to open the game |

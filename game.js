@@ -9,7 +9,10 @@ const BOMB=5,ZIG=6,PAINT=7,SLOW=15*1000,calm=matchMedia('(prefers-reduced-motion
 const SH=[[[0,0],[1,0]],[[0,0],[-1,0],[1,0]],[[0,0],[1,0],[0,-1]],[[0,0],[1,0],[0,-1]]];
 const jar=$('jar'),g=jar.getContext('2d'),nx=$('next'),ng=nx.getContext('2d');
 let S,mode='ready',U=30,ox=0,oy=0,dpr=1,fast=false,last=0,fallT=0,wait=0,pops=[],bits=[],sound=false,busy=false,lit=null,ring=null,zig=null,shown='',best=0,ac;
-const load=k=>{try{return localStorage.getItem(k)}catch{return null}},save=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
+const load=k=>{try{return localStorage.getItem(k)}catch{return null}},save=(k,v)=>Saves.write(k,v);
+// Between games and while paused nothing moves, so it draws only twice a second. A tap, a key or a new size wakes it right away
+let dozing=0,looping=false;const wake=()=>{if(dozing){clearTimeout(dozing);dozing=0;requestAnimationFrame(loop)}};
+for(const n of ['click','pointerup','keydown'])addEventListener(n,()=>setTimeout(wake));
 sound=load('jamjar-sound')==='on';
 // two speeds: Normal and Relaxed. Each keeps its own best score. A game knows its own speed (S.easy)
 const SPEEDS={relaxed:'Relaxed',normal:'Normal'};let speed=load('jamjar-speed')==='relaxed'?'relaxed':'normal';
@@ -141,7 +144,7 @@ function draw(){
     if(r&&r.c===d.c&&!r.o)g.fillRect(X+U/2,Y+U*.2,U,U*.6);
     if(b&&b.c===d.c&&!b.o)g.fillRect(X+U*.2,Y+U/2,U*.6,U)}
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){const d=S.grid[y][x];if(d){const [X,Y]=P(x,y+(d.o||0));drop(d.c,X,Y,U,popping.has(y*W+x)?k:1);
-    if(d.c>=BOMB&&!d.o&&!popping.has(y*W+x)){g.strokeStyle='#ffc93c';g.lineWidth=2.5;g.beginPath();g.arc(X+U/2,Y+U/2,U*(calm?.52:.5+.07*Math.sin(performance.now()/160)),0,7);g.stroke()}}}
+    if(d.c>=BOMB&&!d.o&&!popping.has(y*W+x)){g.strokeStyle='#ffc93c';g.lineWidth=2.5;g.beginPath();g.arc(X+U/2,Y+U/2,U*(calm||mode!=='play'?.52:.5+.07*Math.sin(performance.now()/160)),0,7);g.stroke()}}}
   if(ring){g.strokeStyle=ring.c||'#fff3c4';g.lineWidth=ring.t*26;g.beginPath();g.arc(ox+ring.x*U,oy+(ring.y-HID)*U,U*(.4+(.35-ring.t)*4.6),0,7);g.stroke()}
   const p=S.piece;
   if(p&&mode!=='ready'){let y=p.y;while(ok(p.cells,p.x,y+1))y++;
@@ -161,7 +164,7 @@ function draw(){
   c.forEach(q=>drop(q.c,22+(q.x-mx)*u,22+(q.y-my)*u,u,1,ng))}
 function size(){const m=document.querySelector('main'),mw=m.clientWidth,mh=m.clientHeight;dpr=Math.min(3,devicePixelRatio||1);
   U=Math.max(8,Math.floor(Math.min((mw-116)/W,(mh-26)/(ROWS+.9),56)));ox=15;const cw=W*U+30,ch=Math.ceil((ROWS+.9)*U+20);oy=Math.round(U*.9)+4;
-  jar.style.width=cw+'px';jar.style.height=ch+'px';jar.width=cw*dpr;jar.height=ch*dpr;nx.width=nx.height=44*dpr;fit()}
+  jar.style.width=cw+'px';jar.style.height=ch+'px';jar.width=cw*dpr;jar.height=ch*dpr;nx.width=nx.height=44*dpr;fit();wake()}
 function step(dt){
   if(mode==='play'){
     if(S.slow>0)S.slow=Math.max(0,Math.min(SLOW,S.slow)-dt);
@@ -197,7 +200,7 @@ function scene(){if(at<0)return;pg.setTransform(dpr,0,0,dpr,0,0);pg.clearRect(0,
   TOUR[at][3]((c,x,y,k=1)=>drop(c,PX(x),4+y*PU,PU,k,pg),t,pg)}
 $('help').addEventListener('click',()=>tour(0));$('hs').addEventListener('click',()=>tour(-1));$('hb').addEventListener('click',()=>tour(Math.max(0,at-1)));
 $('hn').addEventListener('click',()=>{const end=at===TOUR.length-1;tour(at+1);if(end)$('go').click()});
-function loop(t){step(Math.min(50,t-last));last=t;draw();scene();requestAnimationFrame(loop)}
+function loop(t){step(Math.min(50,t-last));last=t;draw();scene();if(mode==='play'||at>=0)requestAnimationFrame(loop);else dozing=setTimeout(()=>{dozing=0;requestAnimationFrame(loop)},500)}
 
 // controls
 const press=(id,dn,up)=>{const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch{}b.classList.add('dn');dn()});
@@ -237,14 +240,14 @@ document.addEventListener('visibilitychange',()=>document.hidden&&pause());
 
 let lastVer=null;
 function start(d){
-  let s=d&&d.grid?d:null;if(!s)try{s=JSON.parse(load('jamjar-game')||'null')}catch{}
+  let s=d&&d.grid?d:null;if(!s)s=Saves.read('jamjar-game',x=>x?.grid);
   // jars saved when the game had 7 columns get an empty one on each side
   if(s?.grid?.[0]?.length===7&&s.piece){s.grid=s.grid.map(r=>[null,...r,null]);s.piece.x++}
   // and jars from when it had 12 rows get two empty rows on top
   if(s?.grid?.length===15&&s.piece){s.grid=[...Array.from({length:2},()=>Array(W).fill(null)),...s.grid];s.piece.y+=2}
   if(s&&s.grid?.length===H&&s.grid[0].length===W&&s.piece&&s.next){S=s;readBest();mode='pause';card('Welcome back','Your last jar is waiting.','Keep playing')}
   else{fresh();[[0,1,1,3,2,0,0,3,1],[0,0,1,3,3,2,0,1,1],[2,2,3,1,1,2,2,3,3]].forEach((r,i)=>r.forEach((c,x)=>S.grid[H-3+i][x]={c,o:0}))}
-  stats();speeds();size();const was=load('jamjar-ver');if(!load('jamjar-tour'))tour(0);lastVer=was;save('jamjar-ver',APP.version);const ro=new ResizeObserver(size);ro.observe(document.querySelector('main'));requestAnimationFrame(t=>{last=t;loop(t)})}
+  stats();speeds();size();const was=load('jamjar-ver');if(!load('jamjar-tour'))tour(0);lastVer=was;save('jamjar-ver',APP.version);if(looping)return;looping=true;const ro=new ResizeObserver(size);ro.observe(document.querySelector('main'));requestAnimationFrame(t=>{last=t;loop(t)})}
 navigator.storage?.persist?.().catch(()=>{});
 document.fonts?.ready.then(()=>fit());
 // people coming from the old Claude page bring their best score, sound choice and unfinished game in the link, after the #
@@ -290,7 +293,7 @@ const TOPICS=[
 ['Score, levels and slowing down',['Each drop is worth 10 points times your level, and chain reactions multiply that. Every 30 drops you melt raises the level and the speed. A fifth flavor joins at level 4.','Melt 7 or more of one flavor in the same turn for 15 seconds of slow-mo. Get the jar down to 4 drops or fewer, after it has held at least 15, and the speed eases back by two levels.']],
 ['Relaxed or Normal speed',['Choose on the start screen or when you pause, or in Settings under More. Relaxed drops pieces more slowly, gives you longer to slide a piece after it lands, and never gets very fast.','You can switch to Relaxed in the middle of a jar, and that jar then counts as Relaxed. Normal starts with your next jar. Each speed keeps its own best score.','At either speed, swipe down when you want a piece to land right away.']],
 ['Themes, sound and reading aloud',['Settings, under More, has six themes, four text sizes and high contrast. Jelly colors never change, and each flavor has its own mark.','The music note turns sound on or off. The letter A with sound waves on a screen reads it aloud in your phone’s own voice. To change the voice or speed, use your phone’s text-to-speech settings.']],
-['Saving, backups and privacy',['Your game, best scores and settings save by themselves on this device. The game pauses when you switch away. There are no accounts, ads or tracking.','Clearing your browser’s data erases them. Settings, under More, can save a backup and bring it back on any phone.','If you send feedback, it includes your stars, your comment and the game’s version, but not your name or email.']],
+['Saving, backups and privacy',['Your game, best scores and settings save by themselves on this device. The game pauses when you switch away. There are no accounts, ads or tracking.','Clearing your browser’s data erases them. Settings, under More, can save a backup and bring it back on any phone.','If you send feedback, it includes your stars, your comment, the game’s version and a random number that stays the same for this game on this phone. It doesn’t include your name or email.']],
 ['Installing and updates',['<button class="btn" type="button" data-do="install">Put it on your phone</button>','When there’s an update, a message says which version you have, which one is ready and the main change. During a game, a gold dot on Pause waits instead.','It installs only when you tap Update now.']]];
 ACTIONS.help=()=>help(TOPICS,'<button class="btn main" type="button" data-do="tour">Show me the walkthrough</button>');
 ACTIONS.tour=()=>{close();tour(0)};

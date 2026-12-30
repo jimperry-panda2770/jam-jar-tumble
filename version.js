@@ -3,13 +3,19 @@
 self.APP = {
   id: 'jam-jar-tumble',
   name: 'Jam Jar Tumble',
-  version: '1.3.1',
+  version: '1.3.2',
   url: 'https://jimperry-panda2770.github.io/jam-jar-tumble/',
   // The address of the App Feedback script. It can only add feedback, never show it.
   inbox: 'https://script.google.com/macros/s/AKfycbxWFeZYZ_jLXmRfDBljal0DpfrA0Yle0DkfC4VlBH9cVe7kCep90bylw1IdiAhgvQhCvg/exec',
   // The page that lists all the apps. The menu and About this app link to it.
   more: 'https://jimperry-panda2770.github.io/app-list/',
   notes: [
+    { version: '1.3.2', date: 'December 29, 2026', main: 'Easier on your battery, and a warning if your phone can’t save.', items: [
+      'The game rests while it’s paused or on the start screen, so it uses less battery.',
+      'A warning shows if your phone can’t save. Before, you weren’t told.',
+      'If a save is ever damaged, a copy is put aside and a message tells you.',
+      'The feedback screen and Help now say that feedback includes a random number for your phone. It always did, and it isn’t your name or email.'
+    ] },
     { version: '1.3.1', date: 'December 26, 2026', main: 'A clear message shows while the app is working.', items: [
       'Sending feedback and checking for updates show a message until they’re finished.',
       'A message covers the screen until it’s finished, so an extra tap can’t do anything by mistake. Then it tells you what happened.'
