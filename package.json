@@ -1,6 +1,6 @@
 {
   "name": "jam-jar-tumble",
-  "version": "1.6.0",
+  "version": "1.7.0",
   "private": true,
   "description": "Checks and tests for Jam Jar Tumble. The game itself needs none of this.",
   "engines": {

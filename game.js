@@ -16,6 +16,8 @@ for(const n of ['click','pointerup','keydown'])addEventListener(n,()=>setTimeout
 sound=load('jamjar-sound')==='on';
 // two speeds: Normal and Relaxed. Each keeps its own best score. A game knows its own speed (S.easy)
 const SPEEDS={relaxed:'Relaxed',normal:'Normal'};let speed=load('jamjar-speed')==='relaxed'?'relaxed':'normal';
+// how a special is set off: a tap, or a hold so it can't happen by accident. HOLD is how long, in ms
+const USES={tap:'Tap',hold:'Hold'},HOLD=450;let use=load('jamjar-specials')==='hold'?'hold':'tap';
 const bestKey=e=>e?'jamjar-best-relaxed':'jamjar-best',readBest=()=>{best=+load(bestKey(S?.easy))||0};
 const R=n=>Math.floor(Math.random()*n),empty=()=>Array.from({length:H},()=>Array(W).fill(null));
 // pace is the falling speed, 1 to 11: up one with each level, down two when the jar is emptied
@@ -38,7 +40,7 @@ function plunge(){if(mode==='play'&&S.piece)fast=true}
 function turn(){const p=S.piece;if(mode!=='play'||!p)return;flash('turn');
   const r=p.cells.map(c=>({x:-c.y,y:c.x,c:c.c}));
   for(const [dx,dy] of [[0,0],[-1,0],[1,0],[0,-1],[-1,-1],[1,-1]])if(ok(r,p.x+dx,p.y+dy)){p.cells=r;p.x+=dx;p.y+=dy;beep(440,.05);return}}
-function lock(){const p=S.piece;const sp=p.cells[0].c;S.hints??={};if(sp>=BOMB&&!S.hints[sp]){S.hints[sp]=1;cheer(['Tap the bomb to set it off!','Tap the zigzag to let it loose!','Tap the paint to splash 15 drops!'][sp-BOMB])}p.cells.forEach(c=>S.grid[p.y+c.y][p.x+c.x]={c:c.c,o:0});S.piece=null;fast=false;beep(150,.07);settle()}
+function lock(){const p=S.piece;const sp=p.cells[0].c;S.hints??={};if(sp>=BOMB&&!S.hints[sp]){S.hints[sp]=1;cheer(USES[use]+[' the bomb to set it off!',' the zigzag to let it loose!',' the paint to splash 15 drops!'][sp-BOMB])}p.cells.forEach(c=>S.grid[p.y+c.y][p.x+c.x]={c:c.c,o:0});S.piece=null;fast=false;beep(150,.07);settle()}
 function settle(){let moved=0;
   for(let x=0;x<W;x++){let to=H-1;for(let y=H-1;y>=0;y--){const d=S.grid[y][x];if(!d)continue;if(to!==y){S.grid[to][x]=d;S.grid[y][x]=null;d.o=(d.o||0)-(to-y);moved=1}to--}}
   wait=moved?230:90}
@@ -78,7 +80,10 @@ function paint(d){const at=find(d);if(!at)return;const near=[];
   const n=[0,0,0,0,0];near.forEach(q=>n[q[1].c]++);const f=near.length?n.indexOf(Math.max(...n)):R(flavors());
   near.forEach(q=>q[1].c=f);d.c=f;S.chain=0;S.turn=[];busy=true;wait=420;ring={x:at[0]+.5,y:at[1]+.5,t:.35,c:F[f][1]};
   [330,440,550,660].forEach((q,i)=>beep(q,.1,i*.05))}
-function tapBomb(x,y,near){if(mode!=='play')return false;let best=Math.min(1.2,near),hit=false;S.grid.forEach((r,j)=>r.forEach((d,i)=>{const m=Math.hypot(i+.5-x,j+.5-y);if(d?.c>=BOMB&&m<best){best=m;lit=d;hit=true}}));return hit}
+// the special under a finger, unless the falling piece is closer
+function special(e){const b=jar.getBoundingClientRect(),x=(e.clientX-b.left-ox)/U,y=(e.clientY-b.top-oy)/U+HID,p=S.piece;
+  let best=Math.min(1.2,...(p?p.cells.map(c=>Math.hypot(p.x+c.x+.5-x,p.y+c.y+.5-y)):[])),hit=null;
+  S.grid.forEach((r,j)=>r.forEach((d,i)=>{const m=Math.hypot(i+.5-x,j+.5-y);if(d?.c>=BOMB&&m<best){best=m;hit=d}}));return hit}
 function resolve(){
   if(pops.length){pops.forEach(([x,y])=>S.grid[y][x]=null);pops=[];settle();return}
   pops=groups();
@@ -111,7 +116,7 @@ const state=()=>S&&S.piece&&(mode==='play'||mode==='pause')?JSON.parse(JSON.stri
 function keep(){const s=state();if(s)save('jamjar-game',JSON.stringify(s))}
 // the picture for Feedback shows the jar as it was, before the Paused card covers it
 let shot='';const LEAVE='#over,#how,#cheer,#update,#ktoast,.sr';
-function pause(){if(mode!=='play')return;shot=!document.hidden&&Snapshot.take(LEAVE)?Snapshot.data():'';mode='pause';fast=false;keep();card('Paused','Your jar is safe.','Keep playing')}
+function pause(){if(mode!=='play')return;sw=null;shot=!document.hidden&&Snapshot.take(LEAVE)?Snapshot.data():'';mode='pause';fast=false;keep();card('Paused','Your jar is safe.','Keep playing')}
 
 // drawing
 function drop(c,x,y,u,k=1,s=g){const [b,h,sd]=F[c],r=u*.46*k,X=x+u/2,Y=y+u/2;
@@ -155,6 +160,8 @@ function draw(){
   if(zig){const q=zig.trail.map(([x,y])=>{const [X,Y]=P(x,y);return[X+U/2,Y+U/2]});g.lineJoin=g.lineCap='round';
     for(const [c,w] of [['#1fb8e8',.34],['#e9fdff',.14]]){g.strokeStyle=c;g.lineWidth=U*w;g.beginPath();q.forEach(a=>g.lineTo(...a));g.stroke()}
     drop(ZIG,...P(zig.x,zig.y),U);g.lineJoin='miter';g.lineCap='butt'}
+  // the ring that fills while a special is held, wide enough to see around a finger
+  const aim=sw?.aim&&find(sw.aim);if(aim){const [X,Y]=P(...aim);g.lineCap='round';for(const [c,w] of [['#082b2f',10],['#fff',6]]){g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.arc(X+U/2,Y+U/2,Math.max(U*1.15,34),-Math.PI/2,Math.PI*(2*Math.min(1,sw.t/HOLD)-.5));g.stroke()}g.lineCap='butt'}
   for(const b of bits){g.fillStyle=F[b.c][1];g.beginPath();g.arc(ox+b.x*U,oy+(b.y-HID)*U,U*.12*b.t/.6,0,7);g.fill()}
   g.restore();
   // glass
@@ -170,6 +177,7 @@ function size(){const m=document.querySelector('main'),mw=m.clientWidth,mh=m.cli
 function step(dt){
   if(mode==='play'){
     if(S.slow>0)S.slow=Math.max(0,Math.min(SLOW,S.slow)-dt);
+    if(sw?.aim){if(!find(sw.aim))sw.aim=null;else if((sw.t+=dt)>=HOLD){lit=sw.aim;sw.aim=null;sw.used=true}}
     if(lit&&S.piece&&!busy){const d=lit;lit=null;d.c===BOMB?blast(d):d.c===ZIG?loose(d):paint(d)}
     if(ring&&(ring.t-=dt/1e3)<=0)ring=null;
     if(zig)zag(dt);
@@ -189,7 +197,7 @@ const TOUR=[
 ['Plan ahead','The outlines show where your piece will land. Next, beside the jar, shows what’s coming.',[],(D,t)=>{const y=(t*.8)%3;D(4,3,y);D(1,4,y);O(4,3,3);O(1,4,3);D(3,7,2);D(3,8,2)}],
 ['Slow things down','Melt 7 of one flavor in a turn for 15 seconds of slow-mo. Nearly empty the jar and it slows too. Relaxed speed is always gentler.',[],(D,t,c)=>{t%=3.4;
   const k=t<1?1:Math.max(0,1-(t-1)/.35);if(k)for(let x=1;x<8;x++)D(3,x,2,k);else{c.fillStyle='#17306b';c.fillRect(0,0,999,999);c.fillStyle='#fff';c.font='900 34px Nunito,system-ui,sans-serif';c.textAlign='center';c.fillText('0:'+(15-Math.floor((t-1.35)*1.5)),pw/2,68)}}],
-['Tap the specials','Let them land, then tap. A bomb blasts what’s around it, a zigzag bounces through the jar, and paint turns 15 drops one color.',[],(D,t,c)=>{
+['Tap the specials','Let them land, then tap, or choose Hold in Settings. Bombs blast, zigzags bounce, and paint turns 15 drops one color.',[],(D,t,c)=>{
   c.font='900 14px Nunito,system-ui,sans-serif';c.textAlign='center';[[BOMB,'Bomb'],[ZIG,'Zigzag'],[PAINT,'Paint']].forEach(([f,n],i)=>{const x=pw*(i+.5)/3;drop(f,x-24,20,48,1,c);c.strokeStyle='#ffc93c';c.lineWidth=3;c.beginPath();c.arc(x,44,27+(calm?0:2*Math.sin(t*6)),0,7);c.stroke();c.fillStyle='#fff8ea';c.fillText(n,x,98)})}]];
 let at=-1,t0=0,pw=270;const pic=$('pic'),pg=pic.getContext('2d'),PU=26,PX=x=>pw/2+(x-5)*PU+PU/2-3;
 const O=(c,x,y)=>{pg.strokeStyle=F[c][1];pg.lineWidth=2.5;pg.beginPath();pg.arc(PX(x)+PU/2,4+y*PU+PU/2,PU*.36,0,7);pg.stroke()};
@@ -219,18 +227,19 @@ const keys={ArrowLeft:[go(-1),stop],ArrowRight:[go(1),stop],ArrowUp:[turn,no],Ar
 addEventListener('keydown',e=>{if(keys[e.key]){e.preventDefault();if(!e.repeat)keys[e.key][0]()}if(e.key==='p')pause()});
 addEventListener('keyup',e=>keys[e.key]?.[1]());
 for(const [id,f] of [['left',()=>move(-1)],['right',()=>move(1)],['turn',turn]])$(id).addEventListener('click',e=>{if(e.detail===0)f()});
-// touch on the jar: a sideways swipe carries the piece along, a swipe down drops it, a tap sets off a special or turns the piece
+// touch on the jar: a sideways swipe carries the piece along, a swipe down drops it, a tap sets off a special or turns the piece.
+// With Hold, a tap only turns the piece, and a special needs a finger kept on it. Sliding away or letting go early cancels it
 const area=document.querySelector('main');let sw=null;
-area.addEventListener('pointerdown',e=>{if(sw||mode!=='play'||e.target.closest('button'))return;sw={id:e.pointerId,x:e.clientX,y:e.clientY,ax:e.clientX,moved:false};try{area.setPointerCapture(e.pointerId)}catch{}});
+area.addEventListener('pointerdown',e=>{if(sw||mode!=='play'||e.target.closest('button'))return;sw={id:e.pointerId,x:e.clientX,y:e.clientY,ax:e.clientX,moved:false,aim:use==='hold'?special(e):null,t:0};try{area.setPointerCapture(e.pointerId)}catch{}});
 area.addEventListener('pointermove',e=>{if(!sw||e.pointerId!==sw.id)return;
   const X=e.clientX-sw.x,Y=e.clientY-sw.y;
-  if(!sw.moved&&Math.hypot(X,Y)>U*.5){sw.moved=true;sw.down=Y>Math.abs(X)} // the first bit of travel decides sideways or down
+  if(!sw.moved&&Math.hypot(X,Y)>U*.5){sw.moved=true;sw.aim=null;sw.down=Y>Math.abs(X)} // the first bit of travel decides sideways or down
   if(sw.down){if(!sw.done&&Y>U*1.1){sw.done=true;plunge()}return}
   for(let k=0;k<W;k++){const d=e.clientX-sw.ax;if(Math.abs(d)<U*.8)break;move(Math.sign(d));sw.ax+=Math.sign(d)*U*.8}});
-area.addEventListener('pointerup',e=>{if(!sw||e.pointerId!==sw.id)return;const m=sw.moved;sw=null;if(!m)tapJar(e)});
+area.addEventListener('pointerup',e=>{if(!sw||e.pointerId!==sw.id)return;const {moved,used,t}=sw;sw=null;if(!moved&&!used&&t<200)tapJar(e)});
 area.addEventListener('pointercancel',e=>{if(sw?.id===e.pointerId)sw=null});
-function tapJar(e){const b=jar.getBoundingClientRect(),x=(e.clientX-b.left-ox)/U,y=(e.clientY-b.top-oy)/U+HID,p=S.piece;
-  const near=p?Math.min(...p.cells.map(c=>Math.hypot(p.x+c.x+.5-x,p.y+c.y+.5-y))):99;if(!tapBomb(x,y,near))turn()}
+area.addEventListener('contextmenu',e=>{if(mode==='play')e.preventDefault()});
+function tapJar(e){const d=use==='tap'&&mode==='play'?special(e):null;if(d)lit=d;else turn()}
 addEventListener('keydown',e=>{if(e.key==='b'&&mode==='play')lit=S.grid.flat().find(d=>d?.c>=BOMB)||null});
 $('go').addEventListener('click',()=>{try{ac??=new (window.AudioContext||webkitAudioContext)();ac.resume()}catch{}
   if(mode!=='pause'){fresh();pops=[];bits=[];wait=0;busy=false;lit=ring=zig=null}mode='play';$('over').hidden=true;stats();Back.need(depth())});
@@ -261,6 +270,7 @@ function take(o){
     const b=n(o.best,1,1e9,0),e=n(o.bestRelaxed,1,1e9,0);if(b>(+load(bestKey(0))||0)){save(bestKey(0),b);got.push('best score of '+b.toLocaleString())}
     if(e>(+load(bestKey(1))||0))save(bestKey(1),e);if(o.speed)setSpeed(o.speed);
     if(!load('jamjar-sound')&&o.sound==='on'){sound=true;save('jamjar-sound','on');sl()}
+    if(o.specials==='hold'){use='hold';save('jamjar-specials',use)}
     if(o.tour)save('jamjar-tour','seen');
     const q=o.game,cells=a=>Array.isArray(a)&&a.length>0&&a.length<4&&a.every(c=>n(c?.x,-2,2,9)<9&&n(c?.y,-2,2,9)<9&&n(c?.c,0,7,9)<9)?a.map(c=>({x:c.x,y:c.y,c:c.c})):null;
     if(q&&!load('jamjar-game')&&typeof q.grid==='string'&&q.grid.length===H*W&&/^[.0-7]+$/.test(q.grid)){
@@ -277,21 +287,22 @@ function cleanLook(o){return{look:LOOKS[o?.look]?o.look:'picnic',text:TEXTS[o?.t
 function dress(){const d=document.documentElement.dataset;d.look=L.look;d.text=L.text;d.mode=L.mode;d.contrast=L.contrast?'high':'';save('jamjar-look',JSON.stringify(L));document.querySelector('meta[name=theme-color]').content=getComputedStyle(document.documentElement).getPropertyValue('--wall').trim();if(S)size()}
 document.addEventListener('click',e=>{if(e.target.closest('[data-do]'))pause()},true); // opening any menu pauses the game first
 ACTIONS.more=()=>kitOpen('More',`<div class="menu">${row('gear','Settings','settings',LOOKS[L.look])}${row('help','Help','help')}${row('share','Share this app','share')}${row('talk','Feedback and rating','feedback')}${Vote.mark(row('talk','Vote on ideas','vote'))}${row('phone','Put it on your phone','install')}${row('news','What’s new','news',APP.version)}${row('apps','More of our apps','apps')}${row('info','About this app','credits')}</div>`);
-ACTIONS.settings=()=>{kitOpen('Settings',`<form id="set" data-saved><details name="s" open><summary>Colors</summary>${looks(LOOKS,L.look,'Theme')}${seg('mode',MODES,L.mode,'Menus and messages')}</details><details name="s"><summary>Speed</summary>${seg('speed',SPEEDS,speed,'Falling speed')}<p class="soft">Relaxed drops pieces more slowly and never gets very fast. You can switch to it in the middle of a jar. Normal starts with your next jar. Each speed keeps its own best score.</p></details><details name="s"><summary>Text</summary>${seg('text',TEXTS,L.text,'Text size')}${tick('contrast',L.contrast,'High contrast')}</details><details name="s"><summary>Sound</summary>${tick('sound',sound,'Play sounds')}</details><details name="s"><summary>Backup</summary>${backupHtml('your best scores, unfinished jar and settings')}</details></form>`,'Done');
+ACTIONS.settings=()=>{kitOpen('Settings',`<form id="set" data-saved><details name="s" open><summary>Colors</summary>${looks(LOOKS,L.look,'Theme')}${seg('mode',MODES,L.mode,'Menus and messages')}</details><details name="s"><summary>Speed</summary>${seg('speed',SPEEDS,speed,'Falling speed')}<p class="soft">Relaxed drops pieces more slowly and never gets very fast. You can switch to it in the middle of a jar. Normal starts with your next jar. Each speed keeps its own best score.</p></details><details name="s"><summary>Specials</summary>${seg('use',USES,use,'Use specials with')}<p class="soft">Tap sets off a bomb, zigzag or paint right away. Hold needs your finger kept on it until the ring fills, so it can’t happen by accident.</p></details><details name="s"><summary>Text</summary>${seg('text',TEXTS,L.text,'Text size')}${tick('contrast',L.contrast,'High contrast')}</details><details name="s"><summary>Sound</summary>${tick('sound',sound,'Play sounds')}</details><details name="s"><summary>Backup</summary>${backupHtml('your best scores, unfinished jar and settings')}</details></form>`,'Done');
   const f=$('set');f.onsubmit=e=>e.preventDefault();f.onchange=async e=>{const t=e.target;
     if(t.type==='file'){const d=await readFile(t);if(!d||!Number.isInteger(d.best)){close();return kitToast('That isn’t a Jam Jar Tumble backup.')}
-      for(const k of ['game','sound','best','best-relaxed','speed'])save('jamjar-'+k,'');S=null;mode='ready';speed='normal';sound=d.sound==='on';save('jamjar-sound',sound?'on':'off');take({...d,speed:d.speed==='relaxed'?'relaxed':'normal'});L=cleanLook(d.look);dress();sl();close();start();return kitToast('Your backup is back.')}
+      for(const k of ['game','sound','best','best-relaxed','speed','specials'])save('jamjar-'+k,'');S=null;mode='ready';speed='normal';use='tap';sound=d.sound==='on';save('jamjar-sound',sound?'on':'off');take({...d,speed:d.speed==='relaxed'?'relaxed':'normal'});L=cleanLook(d.look);dress();sl();close();start();return kitToast('Your backup is back.')}
     if(t.name==='speed')return setSpeed(t.value);
+    if(t.name==='use'){use=t.value==='hold'?'hold':'tap';save('jamjar-specials',use);return}
     if(t.name==='sound'){sound=t.checked;save('jamjar-sound',sound?'on':'off');sl();return}
     L[t.name]=t.type==='checkbox'?t.checked:t.value;dress()}};
-ACTIONS.bksave=()=>{const s=state();saveFile({best:+load(bestKey(0))||0,bestRelaxed:+load(bestKey(1))||0,speed,sound:sound?'on':'off',tour:1,look:L,game:s&&{easy:!!s.easy,grid:s.grid.flat().map(d=>d?d.c:'.').join(''),score:s.score,level:s.level,melted:s.melted,pace:s.pace??1,full:!!s.full,piece:s.piece,next:s.next,since:s.since,zs:s.zs,ps:s.ps}},'jam-jar-tumble-backup.json');close();kitToast('Backup saved to your downloads.')};
+ACTIONS.bksave=()=>{const s=state();saveFile({best:+load(bestKey(0))||0,bestRelaxed:+load(bestKey(1))||0,speed,sound:sound?'on':'off',tour:1,look:L,...(use==='hold'?{specials:use}:{}),game:s&&{easy:!!s.easy,grid:s.grid.flat().map(d=>d?d.c:'.').join(''),score:s.score,level:s.level,melted:s.melted,pace:s.pace??1,full:!!s.full,piece:s.piece,next:s.next,since:s.since,zs:s.zs,ps:s.ps}},'jam-jar-tumble-backup.json');close();kitToast('Backup saved to your downloads.')};
 $('brag').onclick=()=>shareText(`I scored ${S.score.toLocaleString()} in Jam Jar Tumble and reached level ${S.level}${S.easy?' at Relaxed speed':''}.${S.score>=best&&S.score?' My best yet!':''}`);
 if(speech)for(const c of document.querySelectorAll('.card'))c.insertAdjacentHTML('afterbegin',`<button class="rd" type="button" data-do="read" aria-label="Read this aloud">${icon('aloud')}</button>`);
 const TOPICS=[
 ['The goal',['Pieces made of jelly drops fall into the jar. When 4 or more drops of one flavor touch, side by side or up and down, they melt away and everything above falls.','The game ends when the jar fills to the top.']],
 ['Moving, turning and dropping',['Swipe left or right on the jar, or use the Left and Right buttons. Tap the jar or the Turn button to spin the piece.','Swipe down to drop it all the way, or hold Turn to drop it fast and let go to slow it down.','With a keyboard: left and right arrows move, up turns, and down drops while you hold it. P pauses, and B sets off a landed special.']],
 ['Planning your next move',['The outlines show where the piece will land. Next, at the right of the jar, shows what’s coming.','Drops fall on their own after they land, so a piece can come apart to fill gaps.']],
-['Bombs, zigzags and paint',['These arrive now and then in place of a regular piece. Let one land, then tap it when you’re ready. You can save them for later.','A bomb clears what’s around it. A zigzag bounces through the jar and melts what it hits. Paint turns the 15 nearest drops into one flavor.']],
+['Bombs, zigzags and paint',['These arrive now and then in place of a regular piece. Let one land, then tap it when you’re ready. You can save them for later.','Setting them off by accident? Open Settings, under More, then Specials, and choose Hold. Then keep your finger on one until the ring fills. Slide away or let go early to cancel. A quick tap turns the piece instead.','A bomb clears what’s around it. A zigzag bounces through the jar and melts what it hits. Paint turns the 15 nearest drops into one flavor.']],
 ['Score, levels and slowing down',['Each drop is worth 10 points times your level, and chain reactions multiply that. Every 30 drops you melt raises the level and the speed. A fifth flavor joins at level 4.','Melt 7 or more of one flavor in the same turn for 15 seconds of slow-mo. Get the jar down to 4 drops or fewer, after it has held at least 15, and the speed eases back by two levels.']],
 ['Relaxed or Normal speed',['Choose on the start screen or when you pause, or in Settings under More. Relaxed drops pieces more slowly, gives you longer to slide a piece after it lands, and never gets very fast.','You can switch to Relaxed in the middle of a jar, and that jar then counts as Relaxed. Normal starts with your next jar. Each speed keeps its own best score.','At either speed, swipe down when you want a piece to land right away.']],
 ['Themes, sound and reading aloud',['Settings, under More, has six themes, four text sizes and high contrast. Jelly colors never change, and each flavor has its own mark.','Menus and messages can be System, Light or Dark. System matches your phone. The jar keeps its own colors.','The music note turns sound on or off. The letter A with sound waves on a screen reads it aloud in your phone’s own voice. To change the voice or speed, use your phone’s text-to-speech settings.']],
@@ -311,7 +322,7 @@ function depth(){return at>=0?2+at:mode==='play'?2:1}
 function goBack(){if(at>=0){tour(at-1);return true}if(mode==='play'){pause();return true}return false}
 // ---- what Feedback can say about the game, never about the person, and the picture that can go with it
 const screenName=()=>at>=0?`Walkthrough, step ${at+1} of ${TOUR.length}`:KS.open?$('sheet-title').textContent:mode==='pause'?'Paused':mode==='over'?'Jar full':'Start';
-APP.context=()=>`Screen: ${screenName()}. ${mode==='ready'?'':`Score: ${S.score}, level ${S.level}. `}Speed: ${SPEEDS[S.easy?'relaxed':'normal']}. Theme: ${LOOKS[L.look]}, menus ${MODES[L.mode]}. Text: ${TEXTS[L.text]}${L.contrast?', high contrast':''}. Sound ${sound?'on':'off'}.`;
+APP.context=()=>`Screen: ${screenName()}. ${mode==='ready'?'':`Score: ${S.score}, level ${S.level}. `}Speed: ${SPEEDS[S.easy?'relaxed':'normal']}. Theme: ${LOOKS[L.look]}, menus ${MODES[L.mode]}. Text: ${TEXTS[L.text]}${L.contrast?', high contrast':''}. Sound ${sound?'on':'off'}.${use==='hold'?' Specials: Hold.':''}`;
 APP.picture=()=>mode==='pause'&&at<0&&!KS.open&&shot?shot:Snapshot.take('#update,#ktoast,#kfeed,#leave,#backnote,.working,.sr')?Snapshot.data():'';
 addEventListener('hashchange',()=>{if(location.hash.startsWith('#from='))location.reload()});
 const came=arrive();start();dress();Back.start({back:goBack,depth});Back.need(depth());startUpdates(lastVer);

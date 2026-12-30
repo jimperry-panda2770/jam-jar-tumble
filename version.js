@@ -3,7 +3,7 @@
 self.APP = {
   id: 'jam-jar-tumble',
   name: 'Jam Jar Tumble',
-  version: '1.6.0',
+  version: '1.7.0',
   url: 'https://jimperry-panda2770.github.io/jam-jar-tumble/',
   // The address of the App Feedback script. It adds feedback and votes, and gives back only the ideas chosen for the voting list.
   inbox: 'https://script.google.com/macros/s/AKfycbxWFeZYZ_jLXmRfDBljal0DpfrA0Yle0DkfC4VlBH9cVe7kCep90bylw1IdiAhgvQhCvg/exec',
@@ -17,6 +17,11 @@ self.APP = {
   // A card in front of the jar can be read aloud by itself.
   readBox: '.card',
   notes: [
+    { version: '1.7.0', date: 'December 30, 2026', main: 'You can hold to use a special, so it doesn’t happen by accident.', items: [
+      'Open Settings, then Specials, and choose Tap or Hold. It stays on Tap until you change it.',
+      'With Hold, keep your finger on a bomb, zigzag or paint until the ring fills. Slide away or let go early to cancel.',
+      'With Hold, a quick tap on a special turns the falling piece instead.'
+    ] },
     { version: '1.6.0', date: 'December 30, 2026', main: 'Your phone’s Back button works, and Feedback can show what you were playing.', items: [
       'Your phone’s Back button pauses the game, or closes what’s open. When the game is paused, press it twice to leave.',
       'Menus and messages can be System, Light or Dark, in Settings under Colors. System matches your phone, so menus may look darker than before. The jar keeps its own colors.',
