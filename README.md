@@ -6,19 +6,11 @@ A free falling-piece puzzle game for phones, tablets and computers. Match 4 or m
 
 It installs to the home screen and works offline. There are no accounts, no ads and no tracking. Scores, the game in progress and settings are saved only on the player's own device.
 
-## Turning on the website (once)
+## Changing the game
 
-1. In this repository, open **Settings > Pages**.
-2. Under **Build and deployment**, set Source to **Deploy from a branch**.
-3. Choose the **main** branch and the **/ (root)** folder, then **Save**. The address above usually works within a few minutes.
+`main` is what people play, so nothing goes there directly. Each change gets its own branch and pull request, and merging publishes it. When a file people download changes, raise the version in `version.js` and `CHANGELOG.md`, or players won't get it. Players see what's new and install it when they tap **Update now**.
 
-## Publishing an update
-
-1. Open `version.js`. Raise the version number (for example `1.0.0` to `1.1.0`) and add a note at the top of the list saying what changed.
-2. Choose **Add file > Upload files**, add every changed file **together with `version.js`**, and commit once.
-3. Players see "An update is ready" with your notes the next time they open the game online. It installs when they tap **Update now**.
-
-If `version.js` is not changed, players do not see an update message.
+`npm ci`, then `npm run checks` for the quick checks, or `npm test` for everything. [docs/testing.md](docs/testing.md) explains them, and [docs/how-it-works.md](docs/how-it-works.md) says what is saved and what is sent.
 
 ## Files
 
@@ -31,6 +23,7 @@ If `version.js` is not changed, players do not see an update message.
 | `saves.js` | Warns when saving fails, and keeps a copy of a damaged save. The same in every app that has it |
 | `vote.js`, `vote.css` | Vote on ideas. The list comes from the App Feedback script. The same in every app that has it |
 | `sw.js` | Offline play and updates |
+| `CLAUDE.md`, `.claude/`, `.github/`, `docs/`, `scripts/`, `tests/` | Rules, checks, tests and guides. Never downloaded by players |
 | `manifest.webmanifest`, `icon-*.png` | Home screen name and icon |
 | `qr.svg` | The code people scan to open the game |
 | `font-*.woff2`, `fonts-license.txt` | Fonts and their license |
