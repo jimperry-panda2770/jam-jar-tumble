@@ -37,3 +37,5 @@ html[data-text=xl] #sheet div.seg, html[data-text=xxl] #sheet .seg { display: gr
 #sheet .looks .sw-citrus i { background: linear-gradient(90deg, #7a4300 40%, #e07a00 0 70%, #ffc928 0); }
 #sheet .looks .sw-midnight i { background: linear-gradient(90deg, #141a3a 40%, #39479c 0 70%, #8fa3f5 0); }
 #sheet .looks .sw-mint i { background: linear-gradient(90deg, #17594a 40%, #2f9c80 0 70%, #8fe3bd 0); }
+/* The four kinds of feedback sit two by two, so the words fit at every text size */
+#sheet fieldset.seg:has([name=kind]) { display: grid; grid-template-columns: 1fr 1fr; } #sheet fieldset.seg:has([name=kind]) legend { grid-column: 1/-1; } #sheet fieldset.seg:has([name=kind]) label { border: 2px solid var(--e); margin: 0 -2px -2px 0; }
