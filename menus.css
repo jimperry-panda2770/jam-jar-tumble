@@ -1,0 +1,29 @@
+/* The colors of the cards, menus and pop-ups. They follow System, Light or Dark, while the kitchen and the jar keep their own theme.
+   The first color in each pair is for light, the second for dark. The dark ones come from the theme's own colors, in index.html. The shared kit gets its colors from here too. */
+.card, #ksheet, #kfeed, #leave, #backnote, #update, #ktoast, dialog.working {
+  color-scheme: light dark;
+  --kit-bg: light-dark(#fff8ea, var(--dark)); --kit-ink: light-dark(#3a1020, #fff8ea); --kit-soft: light-dark(#6d3f4c, #e6dcd0); --kit-line: light-dark(#dcc7b0, #ffffff40); --kit-edge: light-dark(#8f5f6b, #ffffff9c);
+  --kit-main: light-dark(#a3142a, var(--b2)); --kit-on: light-dark(#fff, var(--bi)); --kit-pick: var(--kit-main); --kit-onpick: var(--kit-on); --kit-focus: var(--kit-ink);
+  --kit-font: 600 1rem/1.4 Nunito, system-ui, sans-serif; --kit-update: fixed;
+  /* Only for the cards: headings and links, and the plain buttons */
+  --kit-accent: light-dark(#a3142a, var(--b1)); --kit-plain: light-dark(#ecdcc6, #ffffff26);
+}
+[data-mode=light] :is(.card, #ksheet, #kfeed, #leave, #backnote, #update, #ktoast, dialog.working) { color-scheme: light; }
+[data-mode=dark] :is(.card, #ksheet, #kfeed, #leave, #backnote, #update, #ktoast, dialog.working) { color-scheme: dark; }
+[data-contrast=high] :is(.card, #ksheet, #kfeed, #leave, #backnote, #update, #ktoast, dialog.working) {
+  --kit-bg: light-dark(#fff, #000); --kit-ink: light-dark(#000, #fff); --kit-soft: var(--kit-ink); --kit-line: var(--kit-ink); --kit-edge: var(--kit-ink); --kit-main: var(--kit-ink); --kit-on: var(--kit-bg); --kit-accent: var(--kit-ink); --kit-plain: var(--kit-bg);
+}
+[data-contrast=high] .card { outline: 2px solid var(--kit-ink); }
+[data-contrast=high] .card .nav:not(.main) { outline: 2px solid var(--kit-ink); }
+#ktoast, #backnote { z-index: 21; }
+/* What each theme looks like, in Settings */
+#ksheet .sw-picnic i { background: linear-gradient(90deg, #0f5257 40%, #d7263d 0 70%, #f7ae1e 0); }
+#ksheet .sw-berry i { background: linear-gradient(90deg, #5a1f45 40%, #a8327a 0 70%, #f07fb4 0); }
+#ksheet .sw-citrus i { background: linear-gradient(90deg, #7a4300 40%, #e07a00 0 70%, #ffc928 0); }
+#ksheet .sw-midnight i { background: linear-gradient(90deg, #141a3a 40%, #39479c 0 70%, #8fa3f5 0); }
+#ksheet .sw-mint i { background: linear-gradient(90deg, #17594a 40%, #2f9c80 0 70%, #8fe3bd 0); }
+#ksheet .sw-fantastic i { background: linear-gradient(90deg, #fff 0 9.09%, #ffafc8 0 18.18%, #74d7ee 0 27.27%, #613915 0 36.36%, #000 0 45.45%, #e40303 0 54.54%, #ff8c00 0 63.63%, #ffed00 0 72.72%, #008026 0 81.81%, #004dff 0 90.9%, #750787 0); }
+/* Six themes in two rows, so Settings stays short */
+#ksheet .looks { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+#ksheet details .looks + .seg { margin-top: .8rem; } #ksheet details .seg { margin-bottom: .7rem; }
+:is(html[data-text=xl], html[data-text=xxl]) #ksheet .looks { grid-template-columns: 1fr 1fr; }

@@ -54,7 +54,7 @@ const test = base.test.extend({
 
 const raw = (page, key) => page.evaluate(k => localStorage.getItem(k), key), saved = async (page, key = KEY) => JSON.parse(await raw(page, key));
 const everything = page => page.evaluate(() => ({ ...localStorage }));
-const sheet = page => page.locator('#sheet');
+const sheet = page => page.locator('#ksheet'), feed = page => page.locator('#kfeed'); // Feedback has its own window, on top of any other
 // play starts or goes on with a jar. pause stops it, which also saves it.
 const play = page => page.locator('#go').click(), pause = async page => { if (await page.locator('#over').isHidden()) await page.keyboard.press('p'); };
 const wait = (page, ms) => page.clock.runFor(ms);
@@ -63,10 +63,10 @@ const now = async page => { await pause(page); const j = await saved(page); if (
 // The jar's rows that hold something, as marks. The same writing as in samples.js.
 const rows = j => j.grid.map(r => r.map(d => (d ? d.c : '.')).join('')).filter(r => r !== '.'.repeat(WIDE));
 // Opens something from the More menu.
-const more = async (page, name) => { if (await page.locator('#how').isVisible()) await page.locator('#hs').click(); await pause(page); await page.locator('#over [data-do=more]').click(); await sheet(page).locator('.menu').getByRole('button', { name }).click(); };
+const more = async (page, name) => { if (await page.locator('#how').isVisible()) await page.locator('#wskip').click(); await pause(page); await page.locator('#over [data-do=more]').click(); await sheet(page).locator('.menu').getByRole('button', { name }).click(); };
 // The middle of one place in the jar, on the screen. Row 16 is the bottom.
 const spot = async (page, x, y) => { const b = await page.locator('#jar').boundingBox(), u = (b.width - 30) / WIDE; return [b.x + 15 + (x + .5) * u, b.y + Math.round(u * .9) + 4 + (y - 3 + .5) * u, u]; };
 // Answers from outside services, made up here. Nothing in a test reaches the real ones.
 const answer = async (page, address, reply) => { const got = []; await page.context().route(`${address}**`, route => { got.push({ url: route.request().url(), body: route.request().postData() }); const r = reply(got.length); return r === 'offline' ? route.abort() : route.fulfill({ json: r, headers: { 'Access-Control-Allow-Origin': '*' } }); }); return got; };
 
-module.exports = { test, expect: base.expect, APP, ROOT, FOLDER, KEY, raw, saved, everything, sheet, play, pause, wait, now, rows, more, spot, answer };
+module.exports = { test, expect: base.expect, APP, ROOT, FOLDER, KEY, raw, saved, everything, sheet, feed, play, pause, wait, now, rows, more, spot, answer };

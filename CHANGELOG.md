@@ -7,6 +7,25 @@ Use these headings when they apply: Added, Changed, Fixed, Removed, Security, **
 
 Versions up to 1.5.0 were copied from `version.js` when this file was started.
 
+## [1.6.0] - 2026-12-30
+
+### Added
+- PWA-Template's shared kit 2.2.1: `kit.js` and `kit.css` in place of the game's older ones, with `back.js`, `back.css` and `snapshot.js`. `names.js` holds the kit's names that the game uses.
+- The phone's Back button, in `goBack()` and `depth()` in `game.js`.
+- System, Light and Dark for cards, menus and pop-ups, in `menus.css`. The kitchen and the jar keep their theme.
+- Feedback sends `details`: the screen, score, level, speed and settings. People see it and can untick it. It can also send a picture. `pictures: 'open'`, because the game never shows anything personal.
+- Tests for all of it, and accessibility tests with dark menus.
+
+### Changed
+- The game's dialog is `#ksheet`, and the walkthrough's buttons are `wskip`, `wback` and `wnext`. The kit uses `hn` and `hs` itself.
+- The read aloud button on the cards is 44 pixels, not 40.
+
+### Fixed
+- Help can be searched. The search box shared its name with a walkthrough button.
+
+### Saved data
+- `jamjar-look` has a new part, `mode`: `auto`, `light` or `dark`. Without it, or in an older backup, it is `auto`. Everything else is the same.
+
 ## [1.5.0] - 2026-12-30
 
 ### Changed
