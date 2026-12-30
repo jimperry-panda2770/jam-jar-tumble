@@ -12,6 +12,7 @@ Everything is on this device. There are no accounts. **Only a backup file surviv
 | `jamjar-game.damaged` | A copy of a jar that couldn't be read, so it isn't lost |
 | `jamjar-best`, `jamjar-best-relaxed` | The best score at each speed |
 | `jamjar-speed`, `jamjar-sound`, `jamjar-look` | Settings: speed, sound, and theme with text size, contrast, and System, Light or Dark for menus (`mode`, new in 1.6.0) |
+| `jamjar-specials` | `hold` or `tap`, for how a special is set off. Missing or empty means Tap. New in 1.7.0 |
 | `jamjar-tour`, `jamjar-ver` | Whether the walkthrough was seen, and the version last opened |
 | `jam-jar-tumble.version` | The version last opened, to say "Updated to version X" once |
 | `jam-jar-tumble.stars`, `.phone`, `.outbox` | The last rating, a random number for this device, and feedback waiting to be sent |

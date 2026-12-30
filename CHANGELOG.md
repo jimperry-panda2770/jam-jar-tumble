@@ -7,6 +7,16 @@ Use these headings when they apply: Added, Changed, Fixed, Removed, Security, **
 
 Versions up to 1.5.0 were copied from `version.js` when this file was started.
 
+## [1.7.0] - 2026-12-30
+
+### Added
+- **Use specials with: Tap or Hold**, in Settings. Tap is the standard, and works as before. With Hold, `step()` counts 450 ms while the finger stays on a special, and `draw()` fills a ring around it.
+- Tests for holding, canceling, the setting, and backups with and without it.
+
+### Saved data
+- New name `jamjar-specials`, `tap` or `hold`. A missing, empty or odd value means Tap.
+- A backup has `specials: 'hold'` only when Hold is on. Backups without it bring back Tap, and older versions ignore it.
+
 ## [1.6.0] - 2026-12-30
 
 ### Added
