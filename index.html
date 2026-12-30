@@ -7,7 +7,7 @@
 <meta name="description" content="A colorful falling-piece puzzle game. Match jelly drops to melt them, set off bombs, zigzags and paint, and keep the jar from filling up. Free, installable and works offline.">
 <meta property="og:type" content="website"><meta property="og:title" content="Jam Jar Tumble"><meta property="og:description" content="Match jelly drops before the jar fills up. Free, with no ads and no sign-in."><meta property="og:url" content="https://jimperry-panda2770.github.io/jam-jar-tumble/"><meta property="og:image" content="https://jimperry-panda2770.github.io/jam-jar-tumble/icon-512.png">
 <link rel="stylesheet" href="kit.css">
-<link rel="stylesheet" href="working.css"><link rel="stylesheet" href="vote.css">
+<link rel="stylesheet" href="working.css"><link rel="stylesheet" href="vote.css"><link rel="stylesheet" href="back.css"><link rel="stylesheet" href="menus.css">
 <meta name="theme-color" content="#0f5257"><link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Jam Jar">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -22,7 +22,7 @@
 :root[data-look=mint]{--wall:#17594a;--tile:#1f6b59;--grout:#114a3d;--dark:#0a352b;--cloth:#2f9c80;--rail:#4a5a3a;--b1:#d6fbe6;--b2:#8fe3bd;--b3:#2f8566;--bi:#06362a}
 :root[data-look=fantastic]{--wall:#3a0f49;--tile:#4a1a5c;--grout:#2d0a3a;--dark:#1c0626;--cloth:#750787;--rail:#1c0626;--b1:#ffe3ec;--b2:#ffafc8;--b3:#b0587c;--bi:#2d0334}
 :root[data-look=fantastic] footer{border-top:0;border-image:none;background:linear-gradient(90deg, #fff 0 9.09%, #ffafc8 0 18.18%, #74d7ee 0 27.27%, #613915 0 36.36%, #000 0 45.45%, #e40303 0 54.54%, #ff8c00 0 63.63%, #ffed00 0 72.72%, #008026 0 81.81%, #004dff 0 90.9%, #750787 0) top/100% 10px no-repeat,repeating-linear-gradient(90deg,#75078766 0 18px,transparent 18px 36px),repeating-linear-gradient(#75078766 0 18px,transparent 18px 36px),#fff8ea;padding-top:20px}
-:root[data-contrast=high]{--wall:#000;--tile:#000;--grout:#333;--dark:#000;--cloth:#000;--rail:#fff;--b1:#fff;--b2:#fff;--b3:#777;--bi:#000}[data-contrast=high] .stats>div,[data-contrast=high] #sound,[data-contrast=high] .hi2,[data-contrast=high] .tab{outline:2px solid #fff}[data-contrast=high] #sheet{--p:#fff;--i:#000;--s:#000;--r:#000;--e:#000;--go:#000;--k:#000}[data-contrast=high] .card{background:#fff;color:#000}[data-contrast=high] .card h2,[data-contrast=high] .link{color:#000}
+:root[data-contrast=high]{--wall:#000;--tile:#000;--grout:#333;--dark:#000;--cloth:#000;--rail:#fff;--b1:#fff;--b2:#fff;--b3:#777;--bi:#000}[data-contrast=high] .stats>div,[data-contrast=high] #sound,[data-contrast=high] .hi2,[data-contrast=high] .tab{outline:2px solid #fff}
 html[data-text=large]{font-size:18.5px}html[data-text=xl]{font-size:21px}html[data-text=xxl]{font-size:24px}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0;overflow:hidden}
@@ -63,21 +63,21 @@ main{width:100%;max-width:520px;margin:0 auto;flex:1;min-height:0;position:relat
 #cheer{position:absolute;top:34%;left:50%;transform:translate(-50%,-50%) scale(.8);opacity:0;transition:.2s;pointer-events:none;width:max-content;max-width:240px;padding:12px 18px;border-radius:16px;background:var(--gold);color:#4a2106;font:400 20px/1.15 Chango,Nunito,sans-serif;text-align:center}
 #cheer.on{opacity:1;transform:translate(-50%,-50%)}
 #how[hidden],#over[hidden]{display:none}
-.card{max-height:100%;overflow:auto;touch-action:pan-y;background:#fff8ea;color:#3a1020;border-radius:22px;padding:18px 20px;width:min(310px,100%);text-align:center;box-shadow:0 8px 0 #0a3438}
-.card h2{font:400 21px/1.1 Chango,Nunito,sans-serif;margin:0 0 8px;color:#a3142a}
-.card{position:relative}.rd{position:absolute;top:8px;right:8px;width:40px;height:40px;padding:8px;background:none;color:#a3142a;border-radius:50%}.rd .ico{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.card h2{padding-inline:26px}.rd.on{background:#a3142a;color:#fff}
+.card{max-height:100%;overflow:auto;touch-action:pan-y;background:var(--kit-bg);color:var(--kit-ink);border-radius:22px;padding:18px 20px;width:min(310px,100%);text-align:center;box-shadow:0 8px 0 #0a3438}
+.card h2{font:400 21px/1.1 Chango,Nunito,sans-serif;margin:0 0 8px;color:var(--kit-accent)}
+.card{position:relative}.rd{position:absolute;top:6px;right:6px;width:44px;height:44px;padding:10px;background:none;color:var(--kit-accent);border-radius:50%}.rd .ico{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.card h2{padding-inline:30px}.rd.on{background:var(--kit-main);color:var(--kit-on)}
 .card p{margin:0 0 14px;font-size:1rem;white-space:pre-line}
-.link{display:block;margin:8px auto 0;min-height:44px;padding:0 14px;background:none;color:#a3142a;text-decoration:underline;font-size:16px}
+.link{display:block;margin:8px auto 0;min-height:44px;padding:0 14px;background:none;color:var(--kit-accent);text-decoration:underline;font-size:16px}
 #how .link{margin-bottom:-10px}
 #pic{display:block;width:100%;height:112px;border-radius:14px;background:#082b2f;margin-bottom:10px}
 #how p{min-height:63px;margin-bottom:10px}
-.dots{display:flex;justify-content:center;gap:7px;margin-bottom:12px}.dots i{width:9px;height:9px;border-radius:50%;background:#dcc7b0}.dots i.on{background:var(--red)}
+.dots{display:flex;justify-content:center;gap:7px;margin-bottom:12px}.dots i{width:9px;height:9px;border-radius:50%;background:var(--kit-line)}.dots i.on{background:var(--red)}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.nav{min-height:46px;border-radius:14px;background:#ecdcc6;color:#3a1020;font-weight:900}.nav.main{background:var(--red);color:#fff}.nav:disabled{opacity:.4}
+.nav{min-height:46px;border-radius:14px;background:var(--kit-plain);color:var(--kit-ink);font-weight:900}.nav.main{background:var(--red);color:#fff}.nav:disabled{opacity:.4}
 .pad button.hi{outline:4px solid #fff;outline-offset:3px;animation:hi 1s infinite alternate}@keyframes hi{to{outline-color:#0f5257}}
-.two{margin-top:16px}.new{display:block;width:100%;margin-top:14px;background:var(--gold)}.new[hidden],.link[hidden]{display:none}
+.two{margin-top:16px}.new{display:block;width:100%;margin-top:14px;background:var(--gold);color:#3a1020}.new[hidden],.link[hidden]{display:none}
 #pause.dot::after{content:"";position:absolute;top:6px;right:5px;width:13px;height:13px;border-radius:50%;background:var(--gold);border:2px solid #fff}
-#speeds{display:grid;grid-template-columns:1fr 1fr;border:2px solid #8f5f6b;border-radius:14px;overflow:hidden}#speeds button{min-height:46px;background:#fff8ea;color:#3a1020;font-weight:800}#speeds button[aria-pressed=true]{background:#3a1020;color:#fff8ea}#speeds button:focus-visible{outline:3px solid var(--gold);outline-offset:-5px}
+#speeds{display:grid;grid-template-columns:1fr 1fr;border:2px solid var(--kit-edge);border-radius:14px;overflow:hidden}#speeds button{min-height:46px;background:var(--kit-bg);color:var(--kit-ink);font-weight:800}#speeds button[aria-pressed=true]{background:var(--kit-ink);color:var(--kit-bg)}#speeds button:focus-visible{outline:3px solid var(--gold);outline-offset:-5px}
 .card #spn{font-size:.92em;margin:6px 0 14px}
 #go{background:var(--red);color:#fff;font-weight:900;font-size:19px;border-radius:14px;padding:12px 30px;box-shadow:0 5px 0 #8c1226}
 </style>
@@ -90,8 +90,8 @@ main{width:100%;max-width:520px;margin:0 auto;flex:1;min-height:0;position:relat
 <div class="row two"><button class="nav" id="help">How to play</button><button class="nav" data-do="more">More</button></div></div></div>
 <div id="how" hidden><div class="card" role="dialog" aria-labelledby="ht"><h2 id="ht"></h2><canvas id="pic" aria-hidden="true"></canvas><p id="hp"></p>
 <div class="dots" id="dots" aria-hidden="true"></div>
-<div class="row"><button class="nav" id="hb">Back</button><button class="nav main" id="hn">Next</button></div>
-<button class="link" id="hs">Skip walkthrough</button></div></div></main>
+<div class="row"><button class="nav" id="wback">Back</button><button class="nav main" id="wnext">Next</button></div>
+<button class="link" id="wskip">Skip walkthrough</button></div></div></main>
 <style>
 footer{flex:none;padding:10px 16px max(18px,env(safe-area-inset-bottom,0px));border-top:8px solid var(--rail);background:repeating-linear-gradient(90deg,color-mix(in srgb,var(--cloth) 53%,transparent) 0 18px,transparent 18px 36px),repeating-linear-gradient(color-mix(in srgb,var(--cloth) 53%,transparent) 0 18px,transparent 18px 36px),#fff8ea}
 .pad{max-width:488px;margin:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
@@ -108,8 +108,8 @@ footer{flex:none;padding:10px 16px max(18px,env(safe-area-inset-bottom,0px));bor
 <button id="right"><svg viewBox="0 0 32 32"><path d="M4 16h23M18 7l9 9-9 9"/></svg>Right</button>
 <button id="turn"><svg viewBox="0 0 32 32"><path d="M26 17a10 10 0 1 1-3-8l3 3M26 4v8h-8"/></svg>Turn<small>Hold to drop</small></button>
 </div></footer>
-<div id="update" role="status"></div><dialog id="sheet" aria-labelledby="sheet-title"></dialog><div id="ktoast" role="status" aria-live="polite"></div><div id="ksay" class="sr" role="status" aria-live="assertive"></div>
-<script src="version.js"></script><script src="working.js"></script><script src="saves.js"></script><script src="kit.js"></script>
+<div id="update" role="status"></div><dialog id="ksheet" aria-labelledby="sheet-title"></dialog><div id="ktoast" role="status" aria-live="polite"></div><div id="ksay" class="sr" role="status" aria-live="assertive"></div>
+<script src="version.js"></script><script src="working.js"></script><script src="saves.js"></script><script src="back.js"></script><script src="kit.js"></script><script src="snapshot.js"></script><script src="names.js"></script>
 <script src="vote.js"></script><script src="game.js"></script>
 </body>
 </html>

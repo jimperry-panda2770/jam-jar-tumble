@@ -18,7 +18,10 @@ It installs to the home screen and works offline. There are no accounts, no ads 
 | --- | --- |
 | `index.html` | The screens and their looks |
 | `game.js` | Playing, saving, themes and backups |
-| `kit.js`, `kit.css` | Parts shared with the other apps: help, feedback, updates, sharing, read aloud |
+| `menus.css` | The light and dark colors of cards, menus and pop-ups |
+| `kit.js`, `kit.css`, `working.js`, `working.css` | The shared kit from PWA-Template, the same in every app: menus, help, feedback, updates, sharing, read aloud and messages |
+| `back.js`, `back.css`, `snapshot.js` | Also from the shared kit: the phone's Back button, and the picture for feedback |
+| `names.js` | The names from the shared kit that the game uses |
 | `version.js` | Version number, what's-new notes and web addresses |
 | `saves.js` | Warns when saving fails, and keeps a copy of a damaged save. The same in every app that has it |
 | `vote.js`, `vote.css` | Vote on ideas. The list comes from the App Feedback script. The same in every app that has it |

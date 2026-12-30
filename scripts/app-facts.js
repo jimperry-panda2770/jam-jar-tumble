@@ -16,8 +16,5 @@ module.exports = {
   // Code from other people, kept exactly as it came. None here.
   others: [],
   // Notes this old were written before each version had a main line.
-  noMainUpTo: '1.1.0',
-  // kit.js and kit.css are the older kit, from before PWA-Template's. So they aren't compared with it.
-  // Take this line out when the game moves to the shared kit. The check fails until then if kit.js is the new one.
-  olderKit: true
+  noMainUpTo: '1.1.0'
 };

@@ -3,13 +3,29 @@
 self.APP = {
   id: 'jam-jar-tumble',
   name: 'Jam Jar Tumble',
-  version: '1.5.0',
+  version: '1.6.0',
   url: 'https://jimperry-panda2770.github.io/jam-jar-tumble/',
   // The address of the App Feedback script. It adds feedback and votes, and gives back only the ideas chosen for the voting list.
   inbox: 'https://script.google.com/macros/s/AKfycbxWFeZYZ_jLXmRfDBljal0DpfrA0Yle0DkfC4VlBH9cVe7kCep90bylw1IdiAhgvQhCvg/exec',
   // The page that lists all the apps. The menu and About this app link to it.
   more: 'https://jimperry-panda2770.github.io/app-list/',
+  // Words beside the box in Feedback that adds the score, level and settings.
+  contextLabel: 'Include what I was playing',
+  // The game never shows a name, a place or anything people type, so the picture for feedback shows everything.
+  pictures: 'open',
+  qr: 'qr.svg',
+  // A card in front of the jar can be read aloud by itself.
+  readBox: '.card',
   notes: [
+    { version: '1.6.0', date: 'December 30, 2026', main: 'Your phone’s Back button works, and Feedback can show what you were playing.', items: [
+      'Your phone’s Back button pauses the game, or closes what’s open. When the game is paused, press it twice to leave.',
+      'Menus and messages can be System, Light or Dark, in Settings under Colors. System matches your phone, so menus may look darker than before. The jar keeps its own colors.',
+      'Feedback is on every screen and menu. You can send another without starting over.',
+      'Feedback can say what you were playing, and include a picture of the jar. You see both first, and the picture goes only if you tick its box.',
+      'The search box in Help works now.',
+      'The five rating stars always stay on one row.',
+      'Reading aloud uses only voices stored on your phone. If it has none, the button is hidden.'
+    ] },
     { version: '1.5.0', date: 'December 30, 2026', main: 'Vote on what comes next.', items: [
       'Vote on ideas, under More: give a thumbs up or a thumbs down to ideas for the game. You have only a few thumbs up, so pick the ones you want most.',
       'The same screen shows what’s planned and what’s already here. The list can change every Sunday.',

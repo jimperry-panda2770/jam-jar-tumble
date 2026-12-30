@@ -49,7 +49,10 @@ Commit titles start with the version when it changes: `v1.2.0: Add weekly totals
 ## What the game needs to keep
 - Help with the version at the top and a search box, and a walkthrough with moving pictures.
 - "Update ready: X to Y" with Update now, What's new and Later. During a game, a gold dot on Pause waits instead. Nothing installs without a yes while the game is open.
-- Feedback at the top: 1 to 5 stars, then Idea, Problem, Question or Comment.
+- Feedback at the top and on every menu: 1 to 5 stars on one row, then Idea, Problem, Question or Comment. No grown-ups question.
+- The picture for feedback shows everything (`pictures: 'open'`), because the game never shows a name or anything people type. If that ever changes, take the setting out. From the Paused card, it shows the jar as it was.
+- The phone's Back button pauses the game, closes what's open, goes back a step in the walkthrough, and needs a second press to leave.
+- Cards, menus and pop-ups follow System, Light or Dark. The kitchen and the jar keep their theme.
 - **Vote on ideas**, under More.
 - **About this app** credits Jim Perry, then Claude, then outside sources. It never says where information is stored.
 - Six themes, always including Fantastic, four text sizes, high contrast and read aloud. **Jelly colors never change,** and each flavor has its own mark. The read aloud icon is the letter A with sound waves, never a speaker.
@@ -61,9 +64,9 @@ Commit titles start with the version when it changes: `v1.2.0: Add weekly totals
 - The jar and its buttons fit without scrolling.
 
 ## The shared parts
-**`kit.js` and `kit.css` are this game's own older kit.** It hasn't moved to PWA-Template's shared kit yet. That move is separate work with its own approval. Until then `olderKit` in `scripts/app-facts.js` says so. Take it out in the pull request that moves the game. Don't copy parts of the new kit in one at a time.
+**Never edit a kit file inside the game,** not even one line: `kit.js`, `kit.css`, `working.js`, `working.css`, `saves.js`, `back.js`, `back.css`, `snapshot.js`, `vote.js` or `vote.css`. They are the same in every app. Put the difference in `APP` settings in `version.js`, or in the game's own files. [docs/kit.md in PWA-Template](https://github.com/jimperry-panda2770/PWA-Template/blob/main/docs/kit.md) lists every setting. If none fits, stop and tell Jim: the kit needs a new setting in PWA-Template first. `npm run check:kit` fails when a copy was changed.
 
-**Never edit `working.js`, `working.css`, `saves.js`, `vote.js` or `vote.css` inside the game.** They are the same in every app. `npm run check:kit` fails when a copy was changed.
+The kit uses its own names for parts of the page, such as `hs`, `hn`, `fb` and `leave`. Don't use one of them in the game.
 
 ## Pull requests
 Fill in every part of `.github/PULL_REQUEST_TEMPLATE.md`: purpose, changes, files, tests really run, saved information, security, limits, publishing and what to try by hand.
@@ -73,8 +76,9 @@ Fill in every part of `.github/PULL_REQUEST_TEMPLATE.md`: purpose, changes, file
 | --- | --- |
 | `index.html` | The screens and most of their looks |
 | `game.js` | Rules, drawing, controls, saving, walkthrough, themes, backups, Help |
-| `kit.js`, `kit.css` | The older kit: help, feedback, updates, sharing, read aloud |
-| `working.js`, `working.css`, `saves.js`, `vote.js`, `vote.css` | Shared with our other apps |
+| `menus.css` | The light and dark colors of cards, menus and pop-ups |
+| `names.js` | The names from the shared kit that the game uses |
+| `kit.js`, `kit.css`, `working.js`, `working.css`, `saves.js`, `back.js`, `back.css`, `snapshot.js`, `vote.js`, `vote.css` | The shared kit, the same in every app. **Never edit it here** |
 | `version.js`, `CHANGELOG.md` | Version and notes |
 | `sw.js` | Offline use and updates. Change it only with great care |
 | `scripts/app-facts.js` | What is different here from the template, and why |

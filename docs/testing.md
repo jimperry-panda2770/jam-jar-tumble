@@ -26,10 +26,11 @@ There is no build, so "production build" means: serve the real files in a folder
 | `data.spec.js` | Saved jars, older jars, damage, backups, games brought over by a link, full storage |
 | `feedback.spec.js` | Feedback, with a pretend answer, and exactly what is sent |
 | `vote.spec.js` | Voting on ideas, with a pretend list |
+| `standards.spec.js` | The Back button, System, Light and Dark, Feedback on every screen, and its picture |
 | `injection.spec.js` | Harmful code in backups, links and messages. Also that the security policy blocks code that gets through |
 | `offline.spec.js` | Offline files, opening without a signal, whether it can be installed |
 | `update.spec.js` | Updates that wait, fail, or meet other apps' files |
-| `layout.spec.js` | Five screen sizes, the largest text, accessibility in each theme, button size |
+| `layout.spec.js` | Five screen sizes, the largest text, accessibility in each theme with light and dark menus, button size |
 
 The tests never reach the real feedback or voting script. The clock is set to Wednesday, January 6, 2027, jars start from `tests/samples.js`, and chance always goes the same way, so the results don't depend on luck.
 
@@ -41,9 +42,7 @@ A new screen that shows words from people, files or a service belongs in `inject
 
 The tests name each of these.
 
-- **Help can't be searched.** The search box shares its name, `hs`, with the walkthrough's Skip button, so typing does nothing. The shared kit looks for the box only inside its own sheet, so moving to it fixes this.
 - **A damaged jar can leave the game stuck.** If the jar on the device can still be read, but a piece has no drops, a row is empty, or a drop has an unknown flavor, the game stops drawing, even after a reload. The game never saves one like that by itself. A jar that can't be read at all is handled: it is put aside, and the person is told. Backup files and links are cleaned by `take()`. `start()` in `game.js` needs the same care, and `data.spec.js` has the examples.
-- **Some buttons are a little small.** The read aloud button on the cards is 40 pixels, and headings that open are 43. Our rule is 44.
 - On the smallest phones, and with a phone on its side, the cards in front of the jar scroll inside themselves. The jar never does.
 
 ## Which browser

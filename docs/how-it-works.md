@@ -11,7 +11,7 @@ Everything is on this device. There are no accounts. **Only a backup file surviv
 | `jamjar-game` | The jar in progress. Empty text when there is none |
 | `jamjar-game.damaged` | A copy of a jar that couldn't be read, so it isn't lost |
 | `jamjar-best`, `jamjar-best-relaxed` | The best score at each speed |
-| `jamjar-speed`, `jamjar-sound`, `jamjar-look` | Settings: speed, sound, and theme with text size and contrast |
+| `jamjar-speed`, `jamjar-sound`, `jamjar-look` | Settings: speed, sound, and theme with text size, contrast, and System, Light or Dark for menus (`mode`, new in 1.6.0) |
 | `jamjar-tour`, `jamjar-ver` | Whether the walkthrough was seen, and the version last opened |
 | `jam-jar-tumble.version` | The version last opened, to say "Updated to version X" once |
 | `jam-jar-tumble.stars`, `.phone`, `.outbox` | The last rating, a random number for this device, and feedback waiting to be sent |
@@ -46,7 +46,7 @@ Files and links are different from what is on the device: `take()` rebuilds them
 
 | To | When | What is sent |
 | --- | --- | --- |
-| The App Feedback script (Google) | When someone presses Send | Stars, kind, comment, the version and random numbers. Nothing about the game being played |
+| The App Feedback script (Google) | When someone presses Send | Stars, kind, comment, the version and random numbers. Unless unticked, the screen, score, level, speed and settings. Only when ticked, a picture of the game |
 | The App Feedback script (Google) | When someone opens or sends Vote on ideas | To open it, only the game's name. To vote, the thumbs and random numbers |
 
 The tests check each of these. A new address needs Jim's approval, and goes in both `hosts` in `scripts/app-facts.js` and the policy in `index.html`.
@@ -59,7 +59,7 @@ Any change to a file people download needs a higher version. Otherwise it never 
 
 ## How it differs from the template
 
-- **It still has its older `kit.js` and `kit.css`.** `olderKit` in `scripts/app-facts.js` says so, and `npm run check:kit` allows it. `working.js`, `saves.js`, `vote.js` and their styles are already the shared ones, and are compared.
+- It has the shared kit, with `names.js` for the kit's names it uses, and `menus.css` for the colors of cards, menus and pop-ups.
 - Its own saving code, with storage names that don't match its id.
 - Most looks are inside `index.html`, so the security policy allows inline styles. It never allows inline code.
 - The QR code is a picture, `qr.svg`. It has to be made again if the game's address ever changes.

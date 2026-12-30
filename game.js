@@ -1,7 +1,7 @@
 'use strict';
 {
-const W=9,HID=3,H=17,ROWS=H-HID,$=i=>document.getElementById(i),KS=$('sheet');
-addEventListener('keydown',e=>{if(KS.open)e.stopImmediatePropagation()}); // typing in a form never moves a piece
+const W=9,HID=3,H=17,ROWS=H-HID,$=i=>document.getElementById(i),KS=$('ksheet'),popup=()=>!!document.querySelector('dialog[open]');
+addEventListener('keydown',e=>{if(popup())e.stopImmediatePropagation()}); // typing in a form never moves a piece
 // flavors: base, highlight, seed color
 const F=[['#e8274b','#ff8197','#ffd9a0'],['#ffc21a','#fff09a','#b86a00'],['#3f6bff','#a3bcff','#14248a'],['#4fc23c','#b9f29a','#14591a'],['#b04be0','#e6b0ff','#4d0f73'],['#2a1830','#ffc93c','#ffc93c'],['#0b3f66','#6ff3ff','#6ff3ff'],['#fff4dd','#ffffff','#e8274b']];
 // 5 and up are specials: bomb, zigzag, paint. SLOW is how long slow-mo lasts, in ms
@@ -109,7 +109,9 @@ function fit(){for(const id of ['score','best','level']){const b=$(id);b.style.f
 function beep(f,d,at=0){if(!sound||!ac)return;const o=ac.createOscillator(),v=ac.createGain(),t=ac.currentTime+at;o.type='triangle';o.frequency.value=f;v.gain.setValueAtTime(.12,t);v.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(v).connect(ac.destination);o.start(t);o.stop(t+d)}
 const state=()=>S&&S.piece&&(mode==='play'||mode==='pause')?JSON.parse(JSON.stringify(S)):null;
 function keep(){const s=state();if(s)save('jamjar-game',JSON.stringify(s))}
-function pause(){if(mode!=='play')return;mode='pause';fast=false;keep();card('Paused','Your jar is safe.','Keep playing')}
+// the picture for Feedback shows the jar as it was, before the Paused card covers it
+let shot='';const LEAVE='#over,#how,#cheer,#update,#ktoast,.sr';
+function pause(){if(mode!=='play')return;shot=!document.hidden&&Snapshot.take(LEAVE)?Snapshot.data():'';mode='pause';fast=false;keep();card('Paused','Your jar is safe.','Keep playing')}
 
 // drawing
 function drop(c,x,y,u,k=1,s=g){const [b,h,sd]=F[c],r=u*.46*k,X=x+u/2,Y=y+u/2;
@@ -193,13 +195,13 @@ let at=-1,t0=0,pw=270;const pic=$('pic'),pg=pic.getContext('2d'),PU=26,PX=x=>pw/
 const O=(c,x,y)=>{pg.strokeStyle=F[c][1];pg.lineWidth=2.5;pg.beginPath();pg.arc(PX(x)+PU/2,4+y*PU+PU/2,PU*.36,0,7);pg.stroke()};
 function tour(n){for(const e of document.querySelectorAll('.hi'))e.classList.remove('hi');
   if(n<0||n>=TOUR.length){at=-1;$('how').hidden=true;$('over').hidden=false;save('jamjar-tour','seen');return}
-  at=n;t0=performance.now();$('over').hidden=true;$('how').hidden=false;const [t,p,hi]=TOUR[n];$('ht').textContent=t;$('hp').textContent=p;hi.forEach(i=>$(i).classList.add('hi'));
-  $('dots').innerHTML=TOUR.map((_,i)=>'<i'+(i===n?' class="on"':'')+'></i>').join('');$('hb').disabled=!n;$('hs').hidden=n===TOUR.length-1;$('hn').textContent=n===TOUR.length-1?$('go').textContent:'Next';
+  at=n;Back.need(depth());t0=performance.now();$('over').hidden=true;$('how').hidden=false;const [t,p,hi]=TOUR[n];$('ht').textContent=t;$('hp').textContent=p;hi.forEach(i=>$(i).classList.add('hi'));
+  $('dots').innerHTML=TOUR.map((_,i)=>'<i'+(i===n?' class="on"':'')+'></i>').join('');$('wback').disabled=!n;$('wskip').hidden=n===TOUR.length-1;$('wnext').textContent=n===TOUR.length-1?$('go').textContent:'Next';
   pw=pic.clientWidth;pic.width=pw*dpr;pic.height=112*dpr}
 function scene(){if(at<0)return;pg.setTransform(dpr,0,0,dpr,0,0);pg.clearRect(0,0,pw,112);const t=calm?.9:(performance.now()-t0)/1e3;
   TOUR[at][3]((c,x,y,k=1)=>drop(c,PX(x),4+y*PU,PU,k,pg),t,pg)}
-$('help').addEventListener('click',()=>tour(0));$('hs').addEventListener('click',()=>tour(-1));$('hb').addEventListener('click',()=>tour(Math.max(0,at-1)));
-$('hn').addEventListener('click',()=>{const end=at===TOUR.length-1;tour(at+1);if(end)$('go').click()});
+$('help').addEventListener('click',()=>tour(0));$('wskip').addEventListener('click',()=>tour(-1));$('wback').addEventListener('click',()=>tour(Math.max(0,at-1)));
+$('wnext').addEventListener('click',()=>{const end=at===TOUR.length-1;tour(at+1);if(end)$('go').click()});
 function loop(t){step(Math.min(50,t-last));last=t;draw();scene();if(mode==='play'||at>=0)requestAnimationFrame(loop);else dozing=setTimeout(()=>{dozing=0;requestAnimationFrame(loop)},500)}
 
 // controls
@@ -231,7 +233,7 @@ function tapJar(e){const b=jar.getBoundingClientRect(),x=(e.clientX-b.left-ox)/U
   const near=p?Math.min(...p.cells.map(c=>Math.hypot(p.x+c.x+.5-x,p.y+c.y+.5-y))):99;if(!tapBomb(x,y,near))turn()}
 addEventListener('keydown',e=>{if(e.key==='b'&&mode==='play')lit=S.grid.flat().find(d=>d?.c>=BOMB)||null});
 $('go').addEventListener('click',()=>{try{ac??=new (window.AudioContext||webkitAudioContext)();ac.resume()}catch{}
-  if(mode!=='pause'){fresh();pops=[];bits=[];wait=0;busy=false;lit=ring=zig=null}mode='play';$('over').hidden=true;stats()});
+  if(mode!=='pause'){fresh();pops=[];bits=[];wait=0;busy=false;lit=ring=zig=null}mode='play';$('over').hidden=true;stats();Back.need(depth())});
 for(const b of document.querySelectorAll('#speeds button'))b.addEventListener('click',()=>setSpeed(b.dataset.speed));
 $('pause').addEventListener('click',()=>mode==='pause'?$('go').click():pause());
 const sl=()=>{$('sound').classList.toggle('off',!sound);$('sound').setAttribute('aria-pressed',sound)};
@@ -251,7 +253,7 @@ function start(d){
 navigator.storage?.persist?.().catch(()=>{});
 document.fonts?.ready.then(()=>fit());
 // people coming from the old Claude page bring their best score, sound choice and unfinished game in the link, after the #
-function arrive(){const m=location.hash.match(/^#from=([\w-]+)$/);if(!m)return null;history.replaceState(null,'',location.pathname+location.search);
+function arrive(){const m=location.hash.match(/^#from=([\w-]+)$/);if(!m)return null;history.replaceState(history.state,'',location.pathname+location.search);
   try{return take(JSON.parse(atob(m[1].replace(/-/g,'+').replace(/_/g,'/'))))}catch{return null}}
 // only known fields and sensible numbers get in, from the old link or from a backup
 function take(o){
@@ -270,12 +272,12 @@ function take(o){
     return got}catch{return null}}
 // ---- menus, looks, sharing and backups
 const LOOKS={picnic:'Picnic',berry:'Berry',citrus:'Citrus',midnight:'Midnight',mint:'Mint',fantastic:'Fantastic'};
-let L={look:'picnic',text:'normal',contrast:false};try{L=cleanLook(JSON.parse(load('jamjar-look')))}catch{}
-function cleanLook(o){return{look:LOOKS[o?.look]?o.look:'picnic',text:TEXTS[o?.text]?o.text:'normal',contrast:o?.contrast===true}}
-function dress(){const d=document.documentElement.dataset;d.look=L.look;d.text=L.text;d.contrast=L.contrast?'high':'';save('jamjar-look',JSON.stringify(L));document.querySelector('meta[name=theme-color]').content=getComputedStyle(document.documentElement).getPropertyValue('--wall').trim();if(S)size()}
+let L={look:'picnic',text:'normal',mode:'auto',contrast:false};try{L=cleanLook(JSON.parse(load('jamjar-look')))}catch{}
+function cleanLook(o){return{look:LOOKS[o?.look]?o.look:'picnic',text:TEXTS[o?.text]?o.text:'normal',mode:Object.hasOwn(MODES,o?.mode??'')?o.mode:'auto',contrast:o?.contrast===true}}
+function dress(){const d=document.documentElement.dataset;d.look=L.look;d.text=L.text;d.mode=L.mode;d.contrast=L.contrast?'high':'';save('jamjar-look',JSON.stringify(L));document.querySelector('meta[name=theme-color]').content=getComputedStyle(document.documentElement).getPropertyValue('--wall').trim();if(S)size()}
 document.addEventListener('click',e=>{if(e.target.closest('[data-do]'))pause()},true); // opening any menu pauses the game first
 ACTIONS.more=()=>kitOpen('More',`<div class="menu">${row('gear','Settings','settings',LOOKS[L.look])}${row('help','Help','help')}${row('share','Share this app','share')}${row('talk','Feedback and rating','feedback')}${Vote.mark(row('talk','Vote on ideas','vote'))}${row('phone','Put it on your phone','install')}${row('news','What’s new','news',APP.version)}${row('apps','More of our apps','apps')}${row('info','About this app','credits')}</div>`);
-ACTIONS.settings=()=>{kitOpen('Settings',`<form id="set"><details name="s" open><summary>Colors</summary>${looks(LOOKS,L.look)}</details><details name="s"><summary>Speed</summary>${seg('speed',SPEEDS,speed)}<p class="soft">Relaxed drops pieces more slowly and never gets very fast. You can switch to it in the middle of a jar. Normal starts with your next jar. Each speed keeps its own best score.</p></details><details name="s"><summary>Text</summary>${seg('text',TEXTS,L.text)}${tick('contrast',L.contrast,'High contrast')}</details><details name="s"><summary>Sound</summary>${tick('sound',sound,'Play sounds')}</details><details name="s"><summary>Backup</summary>${backupHtml('your best scores, unfinished jar and settings')}</details></form>`,'Done');
+ACTIONS.settings=()=>{kitOpen('Settings',`<form id="set" data-saved><details name="s" open><summary>Colors</summary>${looks(LOOKS,L.look,'Theme')}${seg('mode',MODES,L.mode,'Menus and messages')}</details><details name="s"><summary>Speed</summary>${seg('speed',SPEEDS,speed,'Falling speed')}<p class="soft">Relaxed drops pieces more slowly and never gets very fast. You can switch to it in the middle of a jar. Normal starts with your next jar. Each speed keeps its own best score.</p></details><details name="s"><summary>Text</summary>${seg('text',TEXTS,L.text,'Text size')}${tick('contrast',L.contrast,'High contrast')}</details><details name="s"><summary>Sound</summary>${tick('sound',sound,'Play sounds')}</details><details name="s"><summary>Backup</summary>${backupHtml('your best scores, unfinished jar and settings')}</details></form>`,'Done');
   const f=$('set');f.onsubmit=e=>e.preventDefault();f.onchange=async e=>{const t=e.target;
     if(t.type==='file'){const d=await readFile(t);if(!d||!Number.isInteger(d.best)){close();return kitToast('That isn’t a Jam Jar Tumble backup.')}
       for(const k of ['game','sound','best','best-relaxed','speed'])save('jamjar-'+k,'');S=null;mode='ready';speed='normal';sound=d.sound==='on';save('jamjar-sound',sound?'on':'off');take({...d,speed:d.speed==='relaxed'?'relaxed':'normal'});L=cleanLook(d.look);dress();sl();close();start();return kitToast('Your backup is back.')}
@@ -292,17 +294,26 @@ const TOPICS=[
 ['Bombs, zigzags and paint',['These arrive now and then in place of a regular piece. Let one land, then tap it when you’re ready. You can save them for later.','A bomb clears what’s around it. A zigzag bounces through the jar and melts what it hits. Paint turns the 15 nearest drops into one flavor.']],
 ['Score, levels and slowing down',['Each drop is worth 10 points times your level, and chain reactions multiply that. Every 30 drops you melt raises the level and the speed. A fifth flavor joins at level 4.','Melt 7 or more of one flavor in the same turn for 15 seconds of slow-mo. Get the jar down to 4 drops or fewer, after it has held at least 15, and the speed eases back by two levels.']],
 ['Relaxed or Normal speed',['Choose on the start screen or when you pause, or in Settings under More. Relaxed drops pieces more slowly, gives you longer to slide a piece after it lands, and never gets very fast.','You can switch to Relaxed in the middle of a jar, and that jar then counts as Relaxed. Normal starts with your next jar. Each speed keeps its own best score.','At either speed, swipe down when you want a piece to land right away.']],
-['Themes, sound and reading aloud',['Settings, under More, has six themes, four text sizes and high contrast. Jelly colors never change, and each flavor has its own mark.','The music note turns sound on or off. The letter A with sound waves on a screen reads it aloud in your phone’s own voice. To change the voice or speed, use your phone’s text-to-speech settings.']],
+['Themes, sound and reading aloud',['Settings, under More, has six themes, four text sizes and high contrast. Jelly colors never change, and each flavor has its own mark.','Menus and messages can be System, Light or Dark. System matches your phone. The jar keeps its own colors.','The music note turns sound on or off. The letter A with sound waves on a screen reads it aloud in your phone’s own voice. To change the voice or speed, use your phone’s text-to-speech settings.']],
+['The Back button',['Your phone’s Back button pauses the game, closes what’s open, or goes back a step in the walkthrough. When the game is paused, press it twice to leave.']],
+['Feedback',['Tap the speech bubble at the top, or on any menu. It pauses the game first, and you come back to the same place.','It can say what you were playing, and include a picture of the jar. Tap the picture to see all of it first. It goes only if you tick its box.']],
 Vote.topic('Open <b>More</b>, then <b>Vote on ideas</b>.'),
-['Saving, backups and privacy',['Your game, best scores and settings save by themselves on this device. The game pauses when you switch away. There are no accounts, ads or tracking.','Clearing your browser’s data erases them. Settings, under More, can save a backup and bring it back on any phone.','If you send feedback, it includes your stars, your comment, the game’s version and a random number that stays the same for this game on this phone. It doesn’t include your name or email.',Vote.privacy]],
+['Saving, backups and privacy',['Your game, best scores and settings save by themselves on this device. The game pauses when you switch away. There are no accounts, ads or tracking.','Clearing your browser’s data erases them. Settings, under More, can save a backup and bring it back on any phone.','If you send feedback, it includes your stars, your comment, the game’s version and a random number that stays the same for this game on this phone. It also says which screen you were on, your score, level, speed and settings, unless you untick that. A picture of the game goes only if you tick its box. Feedback doesn’t include your name or email.',Vote.privacy]],
 ['Installing and updates',['<button class="btn" type="button" data-do="install">Put it on your phone</button>','When there’s an update, a message says which version you have, which one is ready and the main change. During a game, a gold dot on Pause waits instead.','It installs only when you tap Update now.']]];
 ACTIONS.help=()=>help(TOPICS,'<button class="btn main" type="button" data-do="tour">Show me the walkthrough</button>');
 ACTIONS.tour=()=>{close();tour(0)};
 APP.invite='Try Jam Jar Tumble. Match falling jelly drops before the jar fills up.';
 APP.thanks='With thanks to the makers of the Chango and Nunito fonts. Read aloud icon by Microsoft, from Fluent System Icons.';
-APP.busy=()=>mode==='play'||at>=0||KS.open;
+APP.busy=()=>mode==='play'||at>=0||popup();
 APP.waiting=()=>{$('newb').hidden=false;$('pause').classList.add('dot');$('pause').setAttribute('aria-label','Pause. An update is ready')};
+// ---- the phone's Back button. The card in front of the jar is the first screen, and leaving from it takes two presses
+function depth(){return at>=0?2+at:mode==='play'?2:1}
+function goBack(){if(at>=0){tour(at-1);return true}if(mode==='play'){pause();return true}return false}
+// ---- what Feedback can say about the game, never about the person, and the picture that can go with it
+const screenName=()=>at>=0?`Walkthrough, step ${at+1} of ${TOUR.length}`:KS.open?$('sheet-title').textContent:mode==='pause'?'Paused':mode==='over'?'Jar full':'Start';
+APP.context=()=>`Screen: ${screenName()}. ${mode==='ready'?'':`Score: ${S.score}, level ${S.level}. `}Speed: ${SPEEDS[S.easy?'relaxed':'normal']}. Theme: ${LOOKS[L.look]}, menus ${MODES[L.mode]}. Text: ${TEXTS[L.text]}${L.contrast?', high contrast':''}. Sound ${sound?'on':'off'}.`;
+APP.picture=()=>mode==='pause'&&at<0&&!KS.open&&shot?shot:Snapshot.take('#update,#ktoast,#kfeed,#leave,#backnote,.working,.sr')?Snapshot.data():'';
 addEventListener('hashchange',()=>{if(location.hash.startsWith('#from='))location.reload()});
-const came=arrive();start();dress();startUpdates(lastVer);
+const came=arrive();start();dress();Back.start({back:goBack,depth});Back.need(depth());startUpdates(lastVer);
 if(came?.length)card('Welcome!','Your '+came.join(' and ')+' came with you.',$('go').textContent);
 }
