@@ -47,7 +47,7 @@ Commit titles start with the version when it changes: `v1.2.0: Add weekly totals
 - Major: people have to do something, or it can't be undone. Minor: something new. Patch: a fix.
 
 ## What the game needs to keep
-- Help with the version at the top and a search box, and a walkthrough with moving pictures.
+- Help with the version at the top and a search box, and a walkthrough with moving pictures, which Help opens with **Show me around**. Its title and icons (Read aloud, Feedback, X) stay on one line, and Back, "3 of 6" and Next stay at the bottom.
 - "Update ready: X to Y" with Update now, What's new and Later. During a game, a gold dot on Pause waits instead. Nothing installs without a yes while the game is open.
 - Feedback at the top and on every menu: 1 to 5 stars on one row, then Idea, Problem, Question or Comment. No grown-ups question.
 - The picture for feedback shows everything (`pictures: 'open'`), because the game never shows a name or anything people type. If that ever changes, take the setting out. From the Paused card, it shows the jar as it was.
@@ -61,7 +61,7 @@ Commit titles start with the version when it changes: `v1.2.0: Add weekly totals
 - A privacy note, and backups.
 - Sound starts off.
 - A share button with a QR code, and **More of our apps**.
-- The jar and its buttons fit without scrolling.
+- The jar and its buttons fit without scrolling. Short messages show over the score, never over the buttons.
 
 ## The shared parts
 **Never edit a kit file inside the game,** not even one line: `kit.js`, `kit.css`, `working.js`, `working.css`, `saves.js`, `back.js`, `back.css`, `snapshot.js`, `vote.js` or `vote.css`. They are the same in every app. Put the difference in `APP` settings in `version.js`, or in the game's own files. [docs/kit.md in PWA-Template](https://github.com/jimperry-panda2770/PWA-Template/blob/main/docs/kit.md) lists every setting. If none fits, stop and tell Jim: the kit needs a new setting in PWA-Template first. `npm run check:kit` fails when a copy was changed.

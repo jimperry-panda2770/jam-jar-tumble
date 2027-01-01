@@ -38,3 +38,30 @@ for (const text of ['normal', 'large', 'xl', 'xxl']) test(`the five stars stay o
 
 // The shared files bring their own names for parts of the page. One used twice gets the wrong looks, or the wrong button.
 test('no two parts of the page share a name, on any menu', async ({ page, site }) => { await site.open(page); const twice = () => page.evaluate(() => [...document.querySelectorAll('[id]')].map(e => e.id).filter((id, i, all) => all.indexOf(id) !== i)); for (const name of [/^Settings/, 'Help', 'Share this app', 'Feedback and rating', 'Put it on your phone', /^What’s new/, 'About this app']) { await more(page, name); expect(await twice(), String(name)).toEqual([]); while (await page.locator('dialog[open]').count()) await page.keyboard.press('Escape'); } });
+
+/* ---------- The walkthrough's bar, and short messages ---------- */
+// A pretend voice on the phone. Without one, Read aloud is hidden and a crowded bar would go unnoticed.
+const VOICE = () => { window.said = []; Object.defineProperty(window, 'speechSynthesis', { value: { getVoices: () => [{ name: 'On the phone', lang: 'en-US', localService: true, default: true }], cancel() {}, speak: u => { window.said.push(u.text); setTimeout(() => u.onend?.()); }, addEventListener() {} } }); window.SpeechSynthesisUtterance = class { constructor(t) { this.text = t; } }; };
+for (const width of [320, 360, 390]) for (const text of ['normal', 'large', 'xl', 'xxl']) test(`the walkthrough keeps its icons on one line and its buttons in place, ${width} wide, ${text} text`, async ({ page, site }) => {
+  await page.addInitScript(VOICE); await page.setViewportSize({ width, height: width === 320 ? 568 : 740 }); await site.open(page, null, { more: look({ text }) });
+  const places = () => page.evaluate(() => { const at = e => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom].map(Math.round); }, title = document.querySelector('#wbar h2'); return { bar: [...document.querySelectorAll('#wbar button')].map(at), nav: [...document.querySelectorAll('#wnav > *')].map(at), cut: title.scrollWidth > title.clientWidth, card: at(document.querySelector('#how .card')), extra: document.querySelector('#wstep').scrollHeight - document.querySelector('#wstep').clientHeight }; });
+  let first;
+  for (let i = 1; i <= 6; i++) {
+    await expect(page.locator('#wnum')).toHaveText(`${i} of 6`); const p = await places(); first ||= p; expect(p.bar).toHaveLength(3); expect(p.cut, 'the title is cut off').toBe(false);
+    for (const b of p.bar) { expect(b[1]).toBe(p.bar[0][1]); expect(b[2] - b[0]).toBeGreaterThanOrEqual(44); expect(b[2]).toBeLessThanOrEqual(p.card[2]); }
+    for (const b of p.nav) { expect(b[3]).toBeLessThanOrEqual(p.card[3]); expect(b[2]).toBeLessThanOrEqual(p.card[2]); }
+    if (text === 'normal' && width > 320) expect(p.extra, `step ${i} scrolls`).toBeLessThanOrEqual(0);
+    if (i < 6) await page.locator('#wnext').click();
+  }
+  await expect(page.locator('#wnext')).toHaveText('Finish');
+});
+test('the walkthrough can be read aloud, sends feedback, and closes with the X', async ({ page, site }) => {
+  await page.addInitScript(VOICE); await site.open(page, null); await page.locator('#wbar').getByRole('button', { name: 'Read this aloud' }).click(); await expect.poll(() => page.evaluate(() => window.said.join(' '))).toContain('Pieces fall into the jar');
+  await page.locator('#wnext').click(); await page.locator('#wbar').getByRole('button', { name: 'Feedback' }).click(); await expect(feed(page)).toContainText('Screen: Walkthrough, step 2 of 6.'); await page.keyboard.press('Escape'); await expect(page.locator('#wnum')).toHaveText('2 of 6');
+  await page.locator('#wbar').getByRole('button', { name: 'Close the walkthrough' }).click(); await expect(page.locator('#how')).toBeHidden(); await expect(page.locator('#ot')).toHaveText('Fill the jar!');
+});
+for (const text of ['normal', 'xxl']) test(`a short message covers no button, and closes with a tap, ${text} text`, async ({ page, site }) => {
+  await page.addInitScript(VOICE); await page.setViewportSize({ width: 360, height: 740 }); await site.open(page, data(jar(), look({ text }))); await play(page); await page.evaluate(() => Kit.toast('That isn’t a Jam Jar Tumble backup.')); await expect(page.locator('#ktoast')).toBeVisible();
+  const covered = await page.evaluate(() => { const a = document.querySelector('#ktoast').getBoundingClientRect(); return ['sound', 'pause', 'left', 'right', 'turn'].filter(id => { const b = document.getElementById(id).getBoundingClientRect(); return a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top; }); });
+  expect(covered).toEqual([]); await page.locator('#ktoast p').click(); await expect(page.locator('#ktoast')).toBeHidden();
+});

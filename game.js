@@ -204,12 +204,12 @@ const O=(c,x,y)=>{pg.strokeStyle=F[c][1];pg.lineWidth=2.5;pg.beginPath();pg.arc(
 function tour(n){for(const e of document.querySelectorAll('.hi'))e.classList.remove('hi');
   if(n<0||n>=TOUR.length){at=-1;$('how').hidden=true;$('over').hidden=false;save('jamjar-tour','seen');return}
   at=n;Back.need(depth());t0=performance.now();$('over').hidden=true;$('how').hidden=false;const [t,p,hi]=TOUR[n];$('ht').textContent=t;$('hp').textContent=p;hi.forEach(i=>$(i).classList.add('hi'));
-  $('dots').innerHTML=TOUR.map((_,i)=>'<i'+(i===n?' class="on"':'')+'></i>').join('');$('wback').disabled=!n;$('wskip').hidden=n===TOUR.length-1;$('wnext').textContent=n===TOUR.length-1?$('go').textContent:'Next';
+  $('wnum').textContent=(n+1)+' of '+TOUR.length;$('wstep').scrollTop=0;$('wback').disabled=!n;$('wnext').textContent=n===TOUR.length-1?'Finish':'Next';
   pw=pic.clientWidth;pic.width=pw*dpr;pic.height=112*dpr}
 function scene(){if(at<0)return;pg.setTransform(dpr,0,0,dpr,0,0);pg.clearRect(0,0,pw,112);const t=calm?.9:(performance.now()-t0)/1e3;
   TOUR[at][3]((c,x,y,k=1)=>drop(c,PX(x),4+y*PU,PU,k,pg),t,pg)}
 $('help').addEventListener('click',()=>tour(0));$('wskip').addEventListener('click',()=>tour(-1));$('wback').addEventListener('click',()=>tour(Math.max(0,at-1)));
-$('wnext').addEventListener('click',()=>{const end=at===TOUR.length-1;tour(at+1);if(end)$('go').click()});
+$('wnext').addEventListener('click',()=>tour(at+1)); // after the last step, tour() closes it and the start card is back
 function loop(t){step(Math.min(50,t-last));last=t;draw();scene();if(mode==='play'||at>=0)requestAnimationFrame(loop);else dozing=setTimeout(()=>{dozing=0;requestAnimationFrame(loop)},500)}
 
 // controls
@@ -297,7 +297,7 @@ ACTIONS.settings=()=>{kitOpen('Settings',`<form id="set" data-saved><details nam
     L[t.name]=t.type==='checkbox'?t.checked:t.value;dress()}};
 ACTIONS.bksave=()=>{const s=state();saveFile({best:+load(bestKey(0))||0,bestRelaxed:+load(bestKey(1))||0,speed,sound:sound?'on':'off',tour:1,look:L,...(use==='hold'?{specials:use}:{}),game:s&&{easy:!!s.easy,grid:s.grid.flat().map(d=>d?d.c:'.').join(''),score:s.score,level:s.level,melted:s.melted,pace:s.pace??1,full:!!s.full,piece:s.piece,next:s.next,since:s.since,zs:s.zs,ps:s.ps}},'jam-jar-tumble-backup.json');close();kitToast('Backup saved to your downloads.')};
 $('brag').onclick=()=>shareText(`I scored ${S.score.toLocaleString()} in Jam Jar Tumble and reached level ${S.level}${S.easy?' at Relaxed speed':''}.${S.score>=best&&S.score?' My best yet!':''}`);
-if(speech)for(const c of document.querySelectorAll('.card'))c.insertAdjacentHTML('afterbegin',`<button class="rd" type="button" data-do="read" aria-label="Read this aloud">${icon('aloud')}</button>`);
+if(speech)for(const c of document.querySelectorAll('#over .card,#wbar h2'))c.insertAdjacentHTML(c.matches('h2')?'afterend':'afterbegin',`<button class="rd" type="button" data-do="read" aria-label="Read this aloud">${icon('aloud')}</button>`);
 const TOPICS=[
 ['The goal',['Pieces made of jelly drops fall into the jar. When 4 or more drops of one flavor touch, side by side or up and down, they melt away and everything above falls.','The game ends when the jar fills to the top.']],
 ['Moving, turning and dropping',['Swipe left or right on the jar, or use the Left and Right buttons. Tap the jar or the Turn button to spin the piece.','Swipe down to drop it all the way, or hold Turn to drop it fast and let go to slow it down.','With a keyboard: left and right arrows move, up turns, and down drops while you hold it. P pauses, and B sets off a landed special.']],
@@ -307,11 +307,11 @@ const TOPICS=[
 ['Relaxed or Normal speed',['Choose on the start screen or when you pause, or in Settings under More. Relaxed drops pieces more slowly, gives you longer to slide a piece after it lands, and never gets very fast.','You can switch to Relaxed in the middle of a jar, and that jar then counts as Relaxed. Normal starts with your next jar. Each speed keeps its own best score.','At either speed, swipe down when you want a piece to land right away.']],
 ['Themes, sound and reading aloud',['Settings, under More, has six themes, four text sizes and high contrast. Jelly colors never change, and each flavor has its own mark.','Menus and messages can be System, Light or Dark. System matches your phone. The jar keeps its own colors.','The music note turns sound on or off. The letter A with sound waves on a screen reads it aloud in your phone’s own voice. To change the voice or speed, use your phone’s text-to-speech settings.']],
 ['The Back button',['Your phone’s Back button pauses the game, closes what’s open, or goes back a step in the walkthrough. When the game is paused, press it twice to leave.']],
-['Feedback',['Tap the speech bubble at the top, or on any menu. It pauses the game first, and you come back to the same place.','It can say what you were playing, and include a picture of the jar. Tap the picture to see all of it first. It goes only if you tick its box.']],
+['Feedback',['Tap the speech bubble at the top, on any menu or in the walkthrough. It pauses the game first, and you come back to the same place.','It can say what you were playing, and include a picture of the jar. Tap the picture to see all of it first. It goes only if you tick its box.']],
 Vote.topic('Open <b>More</b>, then <b>Vote on ideas</b>.'),
 ['Saving, backups and privacy',['Your game, best scores and settings save by themselves on this device. The game pauses when you switch away. There are no accounts, ads or tracking.','Clearing your browser’s data erases them. Settings, under More, can save a backup and bring it back on any phone.','If you send feedback, it includes your stars, your comment, the game’s version and a random number that stays the same for this game on this phone. It also says which screen you were on, your score, level, speed and settings, unless you untick that. A picture of the game goes only if you tick its box. Feedback doesn’t include your name or email.',Vote.privacy]],
 ['Installing and updates',['<button class="btn" type="button" data-do="install">Put it on your phone</button>','When there’s an update, a message says which version you have, which one is ready and the main change. During a game, a gold dot on Pause waits instead.','It installs only when you tap Update now.']]];
-ACTIONS.help=()=>help(TOPICS,'<button class="btn main" type="button" data-do="tour">Show me the walkthrough</button>');
+ACTIONS.help=()=>help(TOPICS,'<button class="btn main" type="button" data-do="tour">Show me around</button>');
 ACTIONS.tour=()=>{close();tour(0)};
 APP.invite='Try Jam Jar Tumble. Match falling jelly drops before the jar fills up.';
 APP.thanks='With thanks to the makers of the Chango and Nunito fonts. Read aloud icon by Microsoft, from Fluent System Icons.';

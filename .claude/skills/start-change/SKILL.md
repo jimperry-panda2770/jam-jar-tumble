@@ -14,7 +14,7 @@ description: Start any change to this app safely on its own branch. Use before e
    - If a name is already taken, look at what is in it. Never reuse or replace it blindly.
 5. **If a merge conflicts,** settle it only when both sides' purpose is clear and both are kept. Otherwise run `git merge --abort` and report the files and what each side changed.
 6. **Know the starting point.** Run `npm ci` if `node_modules` is missing, then `npm run checks`. If something already fails, tell Jim before changing anything.
-7. **Is it in the kit?** `working.js`, `saves.js`, `vote.js` and their styles are the same in every app. If the change would touch one, stop and tell Jim: it belongs in PWA-Template. `kit.js` and `kit.css` are this game’s own older kit until it moves.
+7. **Is it in the kit?** If the change would touch `kit.js`, `kit.css`, `working.js`, `working.css`, `saves.js`, `back.js`, `back.css`, `vote.js`, `vote.css` or `snapshot.js`, stop and tell Jim: it belongs in PWA-Template, not in the game.
 8. **Agree on the plan.** Say what will change, in which files, whether saved information is affected, and the likely version number. For small, clear changes one sentence is enough.
 
 Nothing goes to GitHub in this skill.
