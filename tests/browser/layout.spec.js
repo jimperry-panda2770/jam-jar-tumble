@@ -27,7 +27,7 @@ async function axe(page) {
 // The accessibility tool needs a running clock, so only the other checks stop it.
 async function everywhere(page, site, start, check, still = true) {
   await answer(page, 'https://script.google.com/', () => ideas()); await site.open(page, start, { still }); await check('the welcome card'); await play(page); await check('playing'); await page.keyboard.press('p'); await check('paused');
-  await page.locator('#help').click(); for (let i = 0; i < 6; i++) { await check(`walkthrough ${i + 1}`); if (i < 5) await page.locator('#wnext').click(); else await page.locator('#wback').click(); } await page.locator('#wskip').click();
+  await page.locator('#help').click(); for (let i = 0; i < 6; i++) { await check(`walkthrough ${i + 1}`); if (i < 5) await page.locator('#ksheet .foot .btn.main').click(); else await page.locator('#ksheet .foot .btn').first().click(); } await page.locator('#ksheet .bar [data-do=close]').click();
   for (const name of ['Help', 'Share this app', 'Feedback and rating', 'Vote on ideas', 'Put it on your phone', /^What’s new/, 'About this app']) { await more(page, name); if (name === 'Vote on ideas') await expect(page.locator('.idea')).toHaveCount(3); await check(String(name)); await page.keyboard.press('Escape'); if (name === 'Feedback and rating') await page.keyboard.press('Escape'); }
   await page.locator('#over [data-do=more]').click(); await check('More'); await page.keyboard.press('Escape'); await more(page, /^Settings/); await check('Settings, Colors'); for (const part of ['Speed', 'Specials', 'Text', 'Sound', 'Backup']) { await sheet(page).locator('summary', { hasText: part }).click(); await check(`Settings, ${part}`); }
 }

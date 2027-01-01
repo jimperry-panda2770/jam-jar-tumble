@@ -3,7 +3,7 @@
 self.APP = {
   id: 'jam-jar-tumble',
   name: 'Jam Jar Tumble',
-  version: '1.8.0',
+  version: '1.9.0',
   url: 'https://jimperry-panda2770.github.io/jam-jar-tumble/',
   // The address of the App Feedback script. It adds feedback and votes, and gives back only the ideas chosen for the voting list.
   inbox: 'https://script.google.com/macros/s/AKfycbxWFeZYZ_jLXmRfDBljal0DpfrA0Yle0DkfC4VlBH9cVe7kCep90bylw1IdiAhgvQhCvg/exec',
@@ -17,6 +17,11 @@ self.APP = {
   // A card in front of the jar can be read aloud by itself.
   readBox: '.card',
   notes: [
+    { version: '1.9.0', date: 'January 1, 2027', main: 'The walkthrough now works the same way as in our other apps.', items: [
+      'The walkthrough slides up like the other menus. Back, the step number and Next stay at the bottom.',
+      'Steps about Left, Right and Turn show a picture of those buttons.',
+      'Your phone’s Back button closes the walkthrough. Use its own Back to go back a step.'
+    ] },
     { version: '1.8.0', date: 'January 1, 2027', main: 'The walkthrough is easier to follow, and short messages close with a tap.', items: [
       'The walkthrough shows which step you’re on, such as 3 of 6. Back and Next stay in the same place, and the X closes it.',
       'Read aloud and Feedback are both inside the walkthrough now.',
