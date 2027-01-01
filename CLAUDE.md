@@ -47,11 +47,13 @@ Commit titles start with the version when it changes: `v1.2.0: Add weekly totals
 - Major: people have to do something, or it can't be undone. Minor: something new. Patch: a fix.
 
 ## What the game needs to keep
-- Help with the version at the top and a search box, and a walkthrough with moving pictures, which Help opens with **Show me around**. Its title and icons (Read aloud, Feedback, X) stay on one line, and Back, "3 of 6" and Next stay at the bottom.
+`scripts/standards.json` is the dated list of what every app needs, and `npm run check:standards` says what this game doesn't have yet. It only warns. The answers are in `scripts/standards-here.json`. **Only Jim decides that a standard isn't for an app.** See `docs/standards.md`.
+
+- Help with the version at the top and a search box, and a walkthrough with moving pictures, which Help opens with **Show me around**. It is `Kit.walk()` from the kit, and `scene()` draws the pictures. Its title and icons stay on one line.
 - "Update ready: X to Y" with Update now, What's new and Later. During a game, a gold dot on Pause waits instead. Nothing installs without a yes while the game is open.
 - Feedback at the top and on every menu: 1 to 5 stars on one row, then Idea, Problem, Question or Comment. No grown-ups question.
 - The picture for feedback shows everything (`pictures: 'open'`), because the game never shows a name or anything people type. If that ever changes, take the setting out. From the Paused card, it shows the jar as it was.
-- The phone's Back button pauses the game, closes what's open, goes back a step in the walkthrough, and needs a second press to leave.
+- The phone's Back button pauses the game, closes what's open, and needs a second press to leave.
 - Cards, menus and pop-ups follow System, Light or Dark. The kitchen and the jar keep their theme.
 - **Vote on ideas**, under More.
 - **About this app** credits Jim Perry, then Claude, then outside sources. It never says where information is stored.

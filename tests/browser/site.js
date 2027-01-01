@@ -40,7 +40,7 @@ const test = base.test.extend({
         await page.addInitScript(() => { let n = 7; Math.random = () => { n = n * 16807 % 2147483647; return n / 2147483647; }; });
         await page.clock.install({ time: new Date(NOON) }); await page.goto(`${server.url}icon-192.png`);
         await page.evaluate(all => { for (const [k, v] of Object.entries(all)) if (v !== null) localStorage.setItem(k, v); }, { ...start, ...more });
-        await page.goto(server.url); await page.locator('#over, #how').first().waitFor({ state: 'attached' }); await page.waitForTimeout(100); if (still) await page.clock.pauseAt(new Date(Date.parse(NOON) + 60_000));
+        await page.goto(server.url); await page.locator('#over').first().waitFor({ state: 'attached' }); await page.waitForTimeout(100); if (still) await page.clock.pauseAt(new Date(Date.parse(NOON) + 60_000));
       },
       // Waits until the app is saved on the device and in charge of its own page.
       ready: page => page.evaluate(async () => { await navigator.serviceWorker.ready; if (!navigator.serviceWorker.controller) await new Promise(done => navigator.serviceWorker.addEventListener('controllerchange', done, { once: true })); }),
@@ -63,7 +63,7 @@ const now = async page => { await pause(page); const j = await saved(page); if (
 // The jar's rows that hold something, as marks. The same writing as in samples.js.
 const rows = j => j.grid.map(r => r.map(d => (d ? d.c : '.')).join('')).filter(r => r !== '.'.repeat(WIDE));
 // Opens something from the More menu.
-const more = async (page, name) => { if (await page.locator('#how').isVisible()) await page.locator('#wskip').click(); await pause(page); await page.locator('#over [data-do=more]').click(); await sheet(page).locator('.menu').getByRole('button', { name }).click(); };
+const more = async (page, name) => { if (await page.locator('#ksheet[data-walk]').isVisible()) await page.locator('#ksheet .bar [data-do=close]').click(); await pause(page); await page.locator('#over [data-do=more]').click(); await sheet(page).locator('.menu').getByRole('button', { name }).click(); };
 // The middle of one place in the jar, on the screen. Row 16 is the bottom.
 const spot = async (page, x, y) => { const b = await page.locator('#jar').boundingBox(), u = (b.width - 30) / WIDE; return [b.x + 15 + (x + .5) * u, b.y + Math.round(u * .9) + 4 + (y - 3 + .5) * u, u]; };
 // Answers from outside services, made up here. Nothing in a test reaches the real ones.

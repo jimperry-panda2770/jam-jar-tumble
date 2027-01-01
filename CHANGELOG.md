@@ -7,6 +7,21 @@ Use these headings when they apply: Added, Changed, Fixed, Removed, Security, **
 
 Versions up to 1.5.0 were copied from `version.js` when this file was started.
 
+## [1.9.0] - 2027-01-01
+
+### Added
+- `npm run check:standards`, with `scripts/standards.json`, `scripts/standards-here.json` and `docs/standards.md`. It says which of our standards the game doesn't have yet. It warns, and never stops a merge.
+
+### Changed
+- **Shared kit 2.3.1**, from 2.2.3. The walkthrough uses `Kit.walk()` instead of its own card, buttons and styles. The moving pictures are the same.
+- The steps about Left, Right and Turn show those buttons, because the sheet covers the real ones.
+- The phone's Back button closes the walkthrough, as in every app with the kit. Before, it went back a step.
+- The game's own rule for `#ktoast` in `menus.css` stays. Short messages show over the score, because the kit's place, above the playing buttons, covers How to play and More on the card.
+- A newer shared kit shows as a warning on a pull request.
+
+### Saved data
+- No change.
+
 ## [1.8.0] - 2027-01-01
 
 ### Changed

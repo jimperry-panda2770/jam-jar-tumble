@@ -187,7 +187,7 @@ function step(dt){
     else{wait-=dt;if(wait<=0)resolve()}
     for(const r of S.grid)for(const d of r)if(d&&d.o)d.o=Math.min(0,d.o+dt*.022);
     for(const b of bits){b.x+=b.vx*dt/1e3;b.y+=b.vy*dt/1e3;b.vy+=dt*.02;b.t-=dt/1e3}bits=bits.filter(b=>b.t>0)}}
-// walkthrough: title, words, buttons to point at, and a small looping picture (t in seconds, D draws a drop by cell)
+// walkthrough: title, words, keys to show, and a small looping picture (t in seconds, D draws a drop by cell)
 const TOUR=[
 ['Match 4 to melt','Pieces fall into the jar. Get 4 or more drops of one flavor touching and they melt away.',[],(D,t)=>{t%=3;
   const k=t<1.5?1:Math.max(0,1-(t-1.5)/.35);D(1,2,3);D(2,7,3);if(k)for(const x of [3,4,5])D(0,x,3,k);if(k)D(0,6,Math.min(3,t*2.6),k)}],
@@ -199,18 +199,19 @@ const TOUR=[
   const k=t<1?1:Math.max(0,1-(t-1)/.35);if(k)for(let x=1;x<8;x++)D(3,x,2,k);else{c.fillStyle='#17306b';c.fillRect(0,0,999,999);c.fillStyle='#fff';c.font='900 34px Nunito,system-ui,sans-serif';c.textAlign='center';c.fillText('0:'+(15-Math.floor((t-1.35)*1.5)),pw/2,68)}}],
 ['Tap the specials','Let them land, then tap, or choose Hold in Settings. Bombs blast, zigzags bounce, and paint turns 15 drops one color.',[],(D,t,c)=>{
   c.font='900 14px Nunito,system-ui,sans-serif';c.textAlign='center';[[BOMB,'Bomb'],[ZIG,'Zigzag'],[PAINT,'Paint']].forEach(([f,n],i)=>{const x=pw*(i+.5)/3;drop(f,x-24,20,48,1,c);c.strokeStyle='#ffc93c';c.lineWidth=3;c.beginPath();c.arc(x,44,27+(calm?0:2*Math.sin(t*6)),0,7);c.stroke();c.fillStyle='#fff8ea';c.fillText(n,x,98)})}]];
-let at=-1,t0=0,pw=270;const pic=$('pic'),pg=pic.getContext('2d'),PU=26,PX=x=>pw/2+(x-5)*PU+PU/2-3;
+// The shared kit shows the steps: Back, "3 of 6" and Next, with Feedback and an X at the top. Each step has its own picture, and the keys it talks about
+let onPic=null,t0=0,pw=270,pg=null;const PU=26,PX=x=>pw/2+(x-5)*PU+PU/2-3;
 const O=(c,x,y)=>{pg.strokeStyle=F[c][1];pg.lineWidth=2.5;pg.beginPath();pg.arc(PX(x)+PU/2,4+y*PU+PU/2,PU*.36,0,7);pg.stroke()};
-function tour(n){for(const e of document.querySelectorAll('.hi'))e.classList.remove('hi');
-  if(n<0||n>=TOUR.length){at=-1;$('how').hidden=true;$('over').hidden=false;save('jamjar-tour','seen');return}
-  at=n;Back.need(depth());t0=performance.now();$('over').hidden=true;$('how').hidden=false;const [t,p,hi]=TOUR[n];$('ht').textContent=t;$('hp').textContent=p;hi.forEach(i=>$(i).classList.add('hi'));
-  $('wnum').textContent=(n+1)+' of '+TOUR.length;$('wstep').scrollTop=0;$('wback').disabled=!n;$('wnext').textContent=n===TOUR.length-1?'Finish':'Next';
-  pw=pic.clientWidth;pic.width=pw*dpr;pic.height=112*dpr}
-function scene(){if(at<0)return;pg.setTransform(dpr,0,0,dpr,0,0);pg.clearRect(0,0,pw,112);const t=calm?.9:(performance.now()-t0)/1e3;
-  TOUR[at][3]((c,x,y,k=1)=>drop(c,PX(x),4+y*PU,PU,k,pg),t,pg)}
-$('help').addEventListener('click',()=>tour(0));$('wskip').addEventListener('click',()=>tour(-1));$('wback').addEventListener('click',()=>tour(Math.max(0,at-1)));
-$('wnext').addEventListener('click',()=>tour(at+1)); // after the last step, tour() closes it and the start card is back
-function loop(t){step(Math.min(50,t-last));last=t;draw();scene();if(mode==='play'||at>=0)requestAnimationFrame(loop);else dozing=setTimeout(()=>{dozing=0;requestAnimationFrame(loop)},500)}
+const picNow=()=>KS.open?KS.querySelector('.pic'):null;
+// the step on the screen, counted from 0, or -1 when the walkthrough isn't open
+const walking=()=>+(picNow()?.dataset.step??-1);
+const tour=()=>Kit.walk('How to play',TOUR.map(([head,words,keys],i)=>({head,html:`<canvas class="pic" data-step="${i}" aria-hidden="true"></canvas>${keys.length?`<div class="keys" aria-hidden="true">${keys.map(k=>`<span>${$(k).innerHTML}</span>`).join('')}</div>`:''}<p>${words}</p>`})),{words:'own',then:()=>save('jamjar-tour','seen')});
+function scene(){const c=picNow();if(!c){onPic=null;return}if(c!==onPic){onPic=c;t0=performance.now();pg=c.getContext('2d')}
+  pw=c.clientWidth;const w=Math.round(pw*dpr),h=Math.round(112*dpr);if(c.width!==w||c.height!==h){c.width=w;c.height=h}
+  pg.setTransform(dpr,0,0,dpr,0,0);pg.clearRect(0,0,pw,112);const t=calm?.9:(performance.now()-t0)/1e3;
+  TOUR[+c.dataset.step][3]((f,x,y,k=1)=>drop(f,PX(x),4+y*PU,PU,k,pg),t,pg)}
+$('help').addEventListener('click',tour);
+function loop(t){step(Math.min(50,t-last));last=t;draw();scene();if(mode==='play'||onPic)requestAnimationFrame(loop);else dozing=setTimeout(()=>{dozing=0;requestAnimationFrame(loop)},500)}
 
 // controls
 const press=(id,dn,up)=>{const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch{}b.classList.add('dn');dn()});
@@ -258,7 +259,7 @@ function start(d){
   if(s?.grid?.length===15&&s.piece){s.grid=[...Array.from({length:2},()=>Array(W).fill(null)),...s.grid];s.piece.y+=2}
   if(s&&s.grid?.length===H&&s.grid[0].length===W&&s.piece&&s.next){S=s;readBest();mode='pause';card('Welcome back','Your last jar is waiting.','Keep playing')}
   else{fresh();[[0,1,1,3,2,0,0,3,1],[0,0,1,3,3,2,0,1,1],[2,2,3,1,1,2,2,3,3]].forEach((r,i)=>r.forEach((c,x)=>S.grid[H-3+i][x]={c,o:0}))}
-  stats();speeds();size();const was=load('jamjar-ver');if(!load('jamjar-tour'))tour(0);lastVer=was;save('jamjar-ver',APP.version);if(looping)return;looping=true;const ro=new ResizeObserver(size);ro.observe(document.querySelector('main'));requestAnimationFrame(t=>{last=t;loop(t)})}
+  stats();speeds();size();const was=load('jamjar-ver');if(!load('jamjar-tour'))tour();lastVer=was;save('jamjar-ver',APP.version);if(looping)return;looping=true;const ro=new ResizeObserver(size);ro.observe(document.querySelector('main'));requestAnimationFrame(t=>{last=t;loop(t)})}
 navigator.storage?.persist?.().catch(()=>{});
 document.fonts?.ready.then(()=>fit());
 // people coming from the old Claude page bring their best score, sound choice and unfinished game in the link, after the #
@@ -297,7 +298,7 @@ ACTIONS.settings=()=>{kitOpen('Settings',`<form id="set" data-saved><details nam
     L[t.name]=t.type==='checkbox'?t.checked:t.value;dress()}};
 ACTIONS.bksave=()=>{const s=state();saveFile({best:+load(bestKey(0))||0,bestRelaxed:+load(bestKey(1))||0,speed,sound:sound?'on':'off',tour:1,look:L,...(use==='hold'?{specials:use}:{}),game:s&&{easy:!!s.easy,grid:s.grid.flat().map(d=>d?d.c:'.').join(''),score:s.score,level:s.level,melted:s.melted,pace:s.pace??1,full:!!s.full,piece:s.piece,next:s.next,since:s.since,zs:s.zs,ps:s.ps}},'jam-jar-tumble-backup.json');close();kitToast('Backup saved to your downloads.')};
 $('brag').onclick=()=>shareText(`I scored ${S.score.toLocaleString()} in Jam Jar Tumble and reached level ${S.level}${S.easy?' at Relaxed speed':''}.${S.score>=best&&S.score?' My best yet!':''}`);
-if(speech)for(const c of document.querySelectorAll('#over .card,#wbar h2'))c.insertAdjacentHTML(c.matches('h2')?'afterend':'afterbegin',`<button class="rd" type="button" data-do="read" aria-label="Read this aloud">${icon('aloud')}</button>`);
+if(speech)for(const c of document.querySelectorAll('.card'))c.insertAdjacentHTML('afterbegin',`<button class="rd" type="button" data-do="read" aria-label="Read this aloud">${icon('aloud')}</button>`);
 const TOPICS=[
 ['The goal',['Pieces made of jelly drops fall into the jar. When 4 or more drops of one flavor touch, side by side or up and down, they melt away and everything above falls.','The game ends when the jar fills to the top.']],
 ['Moving, turning and dropping',['Swipe left or right on the jar, or use the Left and Right buttons. Tap the jar or the Turn button to spin the piece.','Swipe down to drop it all the way, or hold Turn to drop it fast and let go to slow it down.','With a keyboard: left and right arrows move, up turns, and down drops while you hold it. P pauses, and B sets off a landed special.']],
@@ -312,18 +313,18 @@ Vote.topic('Open <b>More</b>, then <b>Vote on ideas</b>.'),
 ['Saving, backups and privacy',['Your game, best scores and settings save by themselves on this device. The game pauses when you switch away. There are no accounts, ads or tracking.','Clearing your browser’s data erases them. Settings, under More, can save a backup and bring it back on any phone.','If you send feedback, it includes your stars, your comment, the game’s version and a random number that stays the same for this game on this phone. It also says which screen you were on, your score, level, speed and settings, unless you untick that. A picture of the game goes only if you tick its box. Feedback doesn’t include your name or email.',Vote.privacy]],
 ['Installing and updates',['<button class="btn" type="button" data-do="install">Put it on your phone</button>','When there’s an update, a message says which version you have, which one is ready and the main change. During a game, a gold dot on Pause waits instead.','It installs only when you tap Update now.']]];
 ACTIONS.help=()=>help(TOPICS,'<button class="btn main" type="button" data-do="tour">Show me around</button>');
-ACTIONS.tour=()=>{close();tour(0)};
+ACTIONS.tour=tour;
 APP.invite='Try Jam Jar Tumble. Match falling jelly drops before the jar fills up.';
 APP.thanks='With thanks to the makers of the Chango and Nunito fonts. Read aloud icon by Microsoft, from Fluent System Icons.';
-APP.busy=()=>mode==='play'||at>=0||popup();
+APP.busy=()=>mode==='play'||popup();
 APP.waiting=()=>{$('newb').hidden=false;$('pause').classList.add('dot');$('pause').setAttribute('aria-label','Pause. An update is ready')};
 // ---- the phone's Back button. The card in front of the jar is the first screen, and leaving from it takes two presses
-function depth(){return at>=0?2+at:mode==='play'?2:1}
-function goBack(){if(at>=0){tour(at-1);return true}if(mode==='play'){pause();return true}return false}
+function depth(){return mode==='play'?2:1}
+function goBack(){if(mode==='play'){pause();return true}return false}
 // ---- what Feedback can say about the game, never about the person, and the picture that can go with it
-const screenName=()=>at>=0?`Walkthrough, step ${at+1} of ${TOUR.length}`:KS.open?$('sheet-title').textContent:mode==='pause'?'Paused':mode==='over'?'Jar full':'Start';
+const screenName=()=>walking()>=0?`Walkthrough, step ${walking()+1} of ${TOUR.length}`:KS.open?$('sheet-title').textContent:mode==='pause'?'Paused':mode==='over'?'Jar full':'Start';
 APP.context=()=>`Screen: ${screenName()}. ${mode==='ready'?'':`Score: ${S.score}, level ${S.level}. `}Speed: ${SPEEDS[S.easy?'relaxed':'normal']}. Theme: ${LOOKS[L.look]}, menus ${MODES[L.mode]}. Text: ${TEXTS[L.text]}${L.contrast?', high contrast':''}. Sound ${sound?'on':'off'}.${use==='hold'?' Specials: Hold.':''}`;
-APP.picture=()=>mode==='pause'&&at<0&&!KS.open&&shot?shot:Snapshot.take('#update,#ktoast,#kfeed,#leave,#backnote,.working,.sr')?Snapshot.data():'';
+APP.picture=()=>mode==='pause'&&!KS.open&&shot?shot:Snapshot.take('#update,#ktoast,#kfeed,#leave,#backnote,.working,.sr')?Snapshot.data():'';
 addEventListener('hashchange',()=>{if(location.hash.startsWith('#from='))location.reload()});
 const came=arrive();start();dress();Back.start({back:goBack,depth});Back.need(depth());startUpdates(lastVer);
 if(came?.length)card('Welcome!','Your '+came.join(' and ')+' came with you.',$('go').textContent);
