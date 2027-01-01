@@ -5,7 +5,7 @@
       "id": "walkthrough",
       "since": "2027-01-01",
       "name": "A walkthrough in the new style",
-      "what": "One step on each screen, with Back, the step number and Next fixed at the bottom, an X at the top, and the Feedback icon inside it. Only the step scrolls. One where people tap or swipe to learn stays that way.",
+      "what": "One step on each screen, with Back, the step number and Next fixed at the bottom, and a short title on one line with read aloud, Feedback and an X. Only the step scrolls. One where people tap or swipe to learn stays that way.",
       "check": "hand"
     },
     {

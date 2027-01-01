@@ -6,7 +6,7 @@
    Load version.js and working.js first. qrcode.js is optional. */
 'use strict';
 self.Kit = (() => {
-  const VERSION = '2.3.0';
+  const VERSION = '2.3.1';
   const $ = (selector, within = document) => within.querySelector(selector);
 
   /* ---------- Words that are safe to put into a page ---------- */
@@ -150,6 +150,14 @@ self.Kit = (() => {
   // head and part are plain words. html and lead are the app's own code, with esc() around anything else.
   // words: 'own' when every step has only the app's own words, so a picture for feedback can show them. then runs when it closes.
   let guide = null;
+  // The title and the buttons beside it share one line. A title that is too long gets smaller, and never under 12 pixels: then it uses two lines, still beside the buttons.
+  function fitTitle() {
+    const name = $('#sheet-title'); if (!name || !sheet.hasAttribute('data-walk')) return;
+    name.style.fontSize = ''; name.style.whiteSpace = 'nowrap'; let size = parseFloat(getComputedStyle(name).fontSize);
+    while (name.scrollWidth > name.clientWidth && size > 12) { size = Math.max(12, size - 1); name.style.fontSize = `${size}px`; }
+    if (name.scrollWidth > name.clientWidth) name.style.whiteSpace = 'normal';
+  }
+  const titleWatch = self.ResizeObserver ? new self.ResizeObserver(fitTitle) : null; // the screen turned, or a button came late
   function walk(title, steps, { at = 0, lead = '', words = '', then = null } = {}) {
     guide = { title, steps, at: Math.min(Math.max(Number(at) || 0, 0), steps.length - 1), lead, words, then, all: false }; drawWalk(true);
   }
@@ -165,6 +173,7 @@ self.Kit = (() => {
     const round = (action, label, picture) => `<button class="round" type="button" ${MARK}="${action}" aria-label="${label}">${icon(picture)}</button>`;
     $('.bar', sheet).insertAdjacentHTML('beforeend', (long ? round('walkall', all ? 'One step at a time' : 'See all on one page', all ? 'page' : 'list') : '') + round('close', 'Close', 'close'));
     $('.foot', sheet).innerHTML = all ? button('close', 'Finish', true) : `${step(at - 1, 'Back', false, !at)}<p>${at + 1} of ${steps.length}</p>${last ? button('close', 'Finish', true) : step(at + 1, 'Next', true)}`;
+    fitTitle(); titleWatch?.disconnect(); titleWatch?.observe($('#sheet-title'));
     if (!first && !all) $('.step h3', sheet).focus({ preventScroll: true }); // a screen reader says the new step
   }
   ACTIONS.walkstep = pressed => {

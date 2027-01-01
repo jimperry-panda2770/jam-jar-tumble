@@ -1,4 +1,4 @@
-/* kit.css: looks for kit.js, working.js and beta.js. Part of the shared kit 2.3.0. NEVER edit it inside an app.
+/* kit.css: looks for kit.js, working.js and beta.js. Part of the shared kit 2.3.1. NEVER edit it inside an app.
    An app gives its own colors in its own styles, on :root. Each has a fallback, the color names in the template's styles.css:
      --kit-bg     behind the sheet      --card      --kit-main    main buttons               --acc
      --kit-ink    words                 --ink       --kit-on      words on main buttons      --accI
@@ -148,8 +148,10 @@ html[data-voice=no] :is([data-do=read], [data-k=read], .needs-voice) { display: 
 
 /* Walkthroughs and guides. The sheet keeps one height and only the step scrolls, so the buttons under it stay where they are. */
 #ksheet[data-walk] { height: min(92dvh, 27rem); } #ksheet[data-walk=long] { height: min(92dvh, 46rem); }
-#ksheet[data-walk] .bar { flex-wrap: wrap; justify-content: flex-end; column-gap: 0; }
-#ksheet[data-walk] .bar h2 { flex: 1 1 8rem; font-size: 1.15em; }
+#ksheet[data-walk] .bar { gap: 0; padding-left: 1rem; padding-right: 4px; } /* the title and the buttons share one line: kit.js makes a long title smaller */
+#ksheet[data-walk] .bar h2 { flex: 1 1 0; font-size: 1.15em; }
+#ksheet[data-walk] .bar .round { width: 44px; height: 44px; }
+#ksheet[data-walk] .bar .ico { width: min(1.6rem, 28px); height: min(1.6rem, 28px); }
 #ksheet[data-walk] .bar .round + .round { margin-left: 0; }
 #ksheet[data-walk] .body { flex: 1; min-height: 0; align-content: start; grid-auto-rows: max-content; }
 #ksheet[data-walk] .foot { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .6fr) minmax(0, 1fr); align-items: center; gap: .5rem; border-top: 1px solid var(--r); }
@@ -167,9 +169,7 @@ html[data-voice=no] :is([data-do=read], [data-k=read], .needs-voice) { display: 
 #ksheet .part summary::after { content: ""; flex: none; width: .5rem; height: .5rem; border: solid; border-width: 0 3px 3px 0; transform: translateY(-2px) rotate(45deg); }
 #ksheet .part[open] > summary::after { transform: translateY(2px) rotate(-135deg); }
 #ksheet .part .btn { width: calc(100% - .8rem); margin: 0 .4rem .4rem; }
-html:is([data-text=xl], [data-text=xxl]) #ksheet[data-walk] .bar { min-height: 0; padding-top: .4rem; }
-html:is([data-text=xl], [data-text=xxl]) #ksheet[data-walk] .bar h2 { flex-basis: 9rem; font-size: 1em; }
-html:is([data-text=xl], [data-text=xxl]) #ksheet[data-walk] .bar .round { width: 46px; height: 46px; }
+html:is([data-text=xl], [data-text=xxl]) #ksheet[data-walk] .bar { min-height: 0; padding-top: .4rem; padding-left: 16px; }
 html:is([data-text=xl], [data-text=xxl]) #ksheet :is(.step h3, .part summary) { font-size: 1em; }
 html[data-text=xxl] #ksheet[data-walk] .foot { gap: .3rem; padding-inline: .6rem; font-size: .8em; }
 html[data-text=xxl] #ksheet[data-walk] .foot .btn { padding-inline: .2rem; }

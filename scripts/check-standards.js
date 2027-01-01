@@ -10,6 +10,7 @@ const { exists, read, readApp, repoName, report } = require('./project.js');
 
 const TEMPLATE = 'PWA-Template', LIST = 'scripts/standards.json', HERE = 'scripts/standards-here.json';
 const SOURCE = `https://raw.githubusercontent.com/jimperry-panda2770/${TEMPLATE}/main/${LIST}`;
+const LONGEST = 15; // letters in a walkthrough's title
 const ANSWER = /^(yes|not yet|not here)(?:: (\S.*))?$/s;
 
 /* What the code can show. "true" means that the part is there, not that it works well: that is what the tests are for.
@@ -67,6 +68,8 @@ function checkStandards(root, { list, official } = {}) {
     else if (!answer && seen === undefined) byHand.push(s.name);
     else { passed.push(s.name); if (seen === undefined) byHand.push(s.name); }
   }
+  // A walkthrough's title has to fit on one line beside four buttons, on the smallest phone.
+  for (const [, , title] of code.own.matchAll(/\bKit\.walk\(\s*(['"`])(.*?)\1/g)) if (!title.includes('${') && title.length > LONGEST) warnings.push(`The walkthrough title “${title}” is long. With ${LONGEST} letters or fewer, such as “Print guide”, it fits on one line`);
   if (official && newest.some(s => !known.some(k => k.id === s.id && k.what === s.what))) warnings.push(`The template has a newer list. Copy ${LIST} from PWA-Template`);
   return { passed, problems, warnings, byHand };
 }

@@ -21,9 +21,6 @@
 #ktoast .ico { width: 1.5rem; height: 1.5rem; }
 /* The walkthrough: a moving picture, and the keys a step talks about */
 #ksheet .step h3 { font-family: Chango, Nunito, sans-serif; font-weight: 400; color: var(--kit-accent); text-align: center; }
-/* Its title and icons stay on one line, also with the largest words. The kit would start a second line */
-html #ksheet#ksheet[data-walk] .bar { flex-wrap: nowrap; }
-html #ksheet#ksheet[data-walk] .bar h2 { flex: 1 1 0; min-width: 0; font-size: min(1.1em, 5vw); white-space: nowrap; }
 #ksheet .step p { text-align: center; }
 #ksheet .pic { display: block; width: 100%; height: 112px; border-radius: 14px; background: #082b2f; }
 #ksheet .keys { display: flex; justify-content: center; gap: .6rem; }
