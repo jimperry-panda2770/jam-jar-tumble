@@ -3,7 +3,7 @@
 self.APP = {
   id: 'jam-jar-tumble',
   name: 'Jam Jar Tumble',
-  version: '1.7.0',
+  version: '1.8.0',
   url: 'https://jimperry-panda2770.github.io/jam-jar-tumble/',
   // The address of the App Feedback script. It adds feedback and votes, and gives back only the ideas chosen for the voting list.
   inbox: 'https://script.google.com/macros/s/AKfycbxWFeZYZ_jLXmRfDBljal0DpfrA0Yle0DkfC4VlBH9cVe7kCep90bylw1IdiAhgvQhCvg/exec',
@@ -17,6 +17,14 @@ self.APP = {
   // A card in front of the jar can be read aloud by itself.
   readBox: '.card',
   notes: [
+    { version: '1.8.0', date: 'January 1, 2027', main: 'The walkthrough is easier to follow, and short messages close with a tap.', items: [
+      'The walkthrough shows which step you’re on, such as 3 of 6. Back and Next stay in the same place, and the X closes it.',
+      'Read aloud and Feedback are both inside the walkthrough now.',
+      'The last button is Finish. It takes you back to the start card, so you can pick a speed first.',
+      'Tap a short message to close it, or have it read aloud. It shows over the score, so it never covers the buttons.',
+      'In Help, the walkthrough button is now called Show me around.',
+      'The picture you can add to feedback shows theme colors and checkboxes.'
+    ] },
     { version: '1.7.0', date: 'December 30, 2026', main: 'You can hold to use a special, so it doesn’t happen by accident.', items: [
       'Open Settings, then Specials, and choose Tap or Hold. It stays on Tap until you change it.',
       'With Hold, keep your finger on a bomb, zigzag or paint until the ring fills. Slide away or let go early to cancel.',

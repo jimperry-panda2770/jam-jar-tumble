@@ -16,6 +16,9 @@
 [data-contrast=high] .card { outline: 2px solid var(--kit-ink); }
 [data-contrast=high] .card .nav:not(.main) { outline: 2px solid var(--kit-ink); }
 #ktoast, #backnote { z-index: 21; }
+/* Short messages show over the score, so they never cover Left, Right, Turn or a card's buttons */
+#ktoast { top: calc(3.2rem + env(safe-area-inset-top)); bottom: auto; }
+#ktoast .ico { width: 1.5rem; height: 1.5rem; }
 /* What each theme looks like, in Settings */
 #ksheet .sw-picnic i { background: linear-gradient(90deg, #0f5257 40%, #d7263d 0 70%, #f7ae1e 0); }
 #ksheet .sw-berry i { background: linear-gradient(90deg, #5a1f45 40%, #a8327a 0 70%, #f07fb4 0); }

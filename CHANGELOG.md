@@ -7,6 +7,17 @@ Use these headings when they apply: Added, Changed, Fixed, Removed, Security, **
 
 Versions up to 1.5.0 were copied from `version.js` when this file was started.
 
+## [1.8.0] - 2027-01-01
+
+### Changed
+- **Shared kit 2.2.3**, from 2.2.1: `kit.js`, `kit.css` and `snapshot.js`. Messages close with a tap or Escape and can be read aloud, and the picture for feedback shows theme swatches and checkboxes.
+- The walkthrough follows the shared standard: title and icons on one line, Read aloud, Feedback and an X inside it, and Back, "3 of 6" and Next fixed at the bottom. Only the step scrolls. The last button is Finish, and goes back to the card instead of starting a game.
+- `#ktoast` sits over the score, in `menus.css`, because messages can now be tapped and would have covered the buttons for playing.
+- **Show me the walkthrough** in Help is now **Show me around**, as in our other apps.
+
+### Saved data
+- No change.
+
 ## [1.7.0] - 2026-12-30
 
 ### Added
